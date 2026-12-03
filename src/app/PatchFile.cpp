@@ -19,7 +19,9 @@ std::string displayName(const std::filesystem::path &path)
 // std::ofstream naar een std::filesystem::path (werkt met spaties en accenten in de map,
 // ook op Windows) en lezen ze terug met std::ifstream. Eerst wordt naar een tijdelijk
 // bestand geschreven en dat daarna met std::filesystem::rename over het oude gezet: valt de
-// app halverwege uit, dan blijft de vorige versie van de patch heel."
+// app halverwege uit, dan blijft de vorige versie van de patch heel. PatchLibrary bewaart de
+// patches in de datamap van de app (std::filesystem::create_directories) en toont de lijst
+// 'mijn patches' door die map te overlopen met std::filesystem::directory_iterator."
 void PatchFile::save(const QJsonObject &patch, const std::filesystem::path &path)
 {
     QJsonObject document = patch;
@@ -53,16 +55,21 @@ QJsonObject PatchFile::load(const std::filesystem::path &path)
         throw PatchError("Kan " + displayName(path) + " niet openen.");
     const std::string bytes{std::istreambuf_iterator<char>(in), std::istreambuf_iterator<char>()};
 
+    return parse(QByteArray::fromStdString(bytes), displayName(path));
+}
+
+QJsonObject PatchFile::parse(const QByteArray &json, const std::string &name)
+{
     QJsonParseError parseError;
-    const QJsonDocument document = QJsonDocument::fromJson(QByteArray::fromStdString(bytes), &parseError);
+    const QJsonDocument document = QJsonDocument::fromJson(json, &parseError);
     if (parseError.error != QJsonParseError::NoError)
-        throw PatchError(displayName(path) + " is geen geldig JSON-bestand: " + parseError.errorString().toStdString());
+        throw PatchError(name + " is geen geldig JSON-bestand: " + parseError.errorString().toStdString());
 
     const QJsonObject patch = document.object();
     if (patch.value(QStringLiteral("format")).toString() != QLatin1String(kFormat))
-        throw PatchError(displayName(path) + " is geen patch van Modular Synth.");
+        throw PatchError(name + " is geen patch van Modular Synth.");
     if (patch.value(QStringLiteral("version")).toInt() > kVersion)
-        throw PatchError(displayName(path) + " komt van een nieuwere versie van de app.");
+        throw PatchError(name + " komt van een nieuwere versie van de app.");
     return patch;
 }
 

@@ -2,12 +2,12 @@
 #define SYNTH_SYNTHCONTROLLER_H
 
 #include "MidiDevice.h"
+#include "PatchLibrary.h"
 #include "RackModel.h"
 #include "synth/Rack.h"
 
 #include <QObject>
 #include <QThread>
-#include <QUrl>
 #include <QtQml/qqmlregistration.h>
 #include <memory>
 
@@ -34,6 +34,7 @@ class SynthController : public QObject
     Q_PROPERTY(QString error READ error NOTIFY errorChanged)
     Q_PROPERTY(synth::RackModel *rack READ rackModel CONSTANT)
     Q_PROPERTY(synth::MidiDevice *midi READ midiDevice CONSTANT)
+    Q_PROPERTY(synth::PatchLibrary *patches READ patchLibrary CONSTANT)
     // de PSoC 6-controller op de COM-poort: poortnaam (leeg = niet gevonden) en foutmelding
     Q_PROPERTY(QString psocPort READ psocPort NOTIFY psocChanged)
     Q_PROPERTY(QString psocError READ psocError NOTIFY psocChanged)
@@ -46,16 +47,15 @@ public:
     const QString &error() const { return m_error; }
     RackModel *rackModel() const { return m_rackModel; }
     MidiDevice *midiDevice() const { return m_midi; }
+    PatchLibrary *patchLibrary() const { return m_patches; }
     QString psocPort() const;
     QString psocError() const;
 
     // noten van het computertoetsenbord (of een klavier op het scherm), zoals een MIDI-keyboard
     Q_INVOKABLE void keyboardNote(int note, bool pressed);
 
-    // patches (*.patch.json): fouten komen in 'error', een geslaagde actie als notice()
+    // leeg rack (opslaan en laden gaat via 'patches')
     Q_INVOKABLE void newPatch();
-    Q_INVOKABLE void savePatch(const QUrl &file);
-    Q_INVOKABLE void loadPatch(const QUrl &file);
 
 signals:
     void playingChanged();
@@ -76,7 +76,6 @@ private slots:
     void onControlChange(int controller, int value);
 
 private:
-    void buildDemoPatch();
     void setError(const QString &message);
     template <typename Action>
     void forEachMidiIn(Action action);
@@ -84,6 +83,7 @@ private:
     std::unique_ptr<Rack> m_rack;
     RackModel *m_rackModel = nullptr; // kind van dit object (Qt ruimt het op)
     MidiDevice *m_midi = nullptr;     // kind van dit object
+    PatchLibrary *m_patches = nullptr; // kind van dit object
     SerialMidiDevice *m_serialMidi = nullptr; // kind; nullptr als Qt Serial Port ontbreekt
     QThread m_audioThread;
     AudioEngine *m_engine = nullptr; // leeft op m_audioThread, wordt daar opgeruimd (deleteLater)

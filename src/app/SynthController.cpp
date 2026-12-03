@@ -1,6 +1,5 @@
 #include "SynthController.h"
 
-#include "PatchFile.h"
 #include "synth/AudioEngine.h"
 #include "synth/MidiIn.h"
 
@@ -12,18 +11,6 @@ namespace synth {
 
 namespace {
 constexpr int kBlockSize = 256;
-
-// een bestandsnaam uit het QML-bestandsvenster naar een std::filesystem::path, zonder dat
-// accenten of andere tekens in de map verloren gaan (Windows werkt met wchar_t, de rest met UTF-8)
-std::filesystem::path toPath(const QUrl &file)
-{
-    const QString local = file.isLocalFile() ? file.toLocalFile() : file.toString();
-#ifdef _WIN32
-    return std::filesystem::path(local.toStdWString());
-#else
-    return std::filesystem::path(local.toStdString());
-#endif
-}
 } // namespace
 
 SynthController::SynthController(QObject *parent)
@@ -32,7 +19,15 @@ SynthController::SynthController(QObject *parent)
     const QAudioFormat format = AudioEngine::chooseFormat();
     m_rack = std::make_unique<Rack>(static_cast<float>(format.sampleRate()), kBlockSize);
     m_rackModel = new RackModel(*m_rack, this);
-    buildDemoPatch();
+
+    // patches: fouten en meldingen gaan naar het scherm via error en notice
+    m_patches = new PatchLibrary(*m_rackModel, this);
+    connect(m_patches, &PatchLibrary::errorOccurred, this, [this](const QString &message) { setError(message); });
+    connect(m_patches, &PatchLibrary::notice, this, [this](const QString &text) {
+        setError(QString());
+        emit notice(text);
+    });
+    m_patches->loadPreset(0); // de app start met het eerste voorbeeld
 
     // Vereiste 50: 50. useful usage of threads
     // "De audio draait op een eigen QThread. De geluidskaart vraagt elke paar milliseconden
@@ -86,35 +81,6 @@ SynthController::~SynthController()
     QMetaObject::invokeMethod(m_engine, &AudioEngine::stop, Qt::BlockingQueuedConnection);
     m_audioThread.quit();
     m_audioThread.wait();
-}
-
-void SynthController::buildDemoPatch()
-{
-    // een eenvoudige stem: klok → sequencer → vco → filter → vca (envelope) → delay → out
-    RackModel &rack = *m_rackModel;
-    const QString clock = rack.addModuleAt("clock", 0, 0);
-    const QString seq = rack.addModuleAt("seq", 0, 6);
-    const QString vco = rack.addModuleAt("vco", 0, 20);
-    const QString env = rack.addModuleAt("env", 0, 28);
-    const QString vcf = rack.addModuleAt("vcf", 0, 34);
-    const QString vca = rack.addModuleAt("vca", 0, 42);
-    const QString dly = rack.addModuleAt("dly", 0, 46);
-    const QString out = rack.addModuleAt("out", 0, 52);
-
-    rack.connectPorts(clock, "e", seq, "clk");
-    rack.connectPorts(seq, "cv", vco, "voct");
-    rack.connectPorts(seq, "gate", env, "gate");
-    rack.connectPorts(vco, "out", vcf, "in");
-    rack.connectPorts(vcf, "out", vca, "in");
-    rack.connectPorts(env, "out", vca, "cv");
-    rack.connectPorts(vca, "out", dly, "in");
-    rack.connectPorts(dly, "out", out, "in");
-
-    m_rack->module(vco)->param("tune")->setValue(0.3f);
-    m_rack->module(vco)->param("wave")->setValue(0.67f); // zaagtand: klinkt mooi door het filter
-    m_rack->module(env)->param("rel")->setValue(0.15f);
-    m_rack->module(dly)->param("fb")->setValue(0.3f);
-    m_rack->module(out)->param("vol")->setValue(0.4f);
 }
 
 // Vereiste 27: 27. useful proven (dynamic) polymorphism
@@ -176,37 +142,8 @@ void SynthController::keyboardNote(int note, bool pressed)
 void SynthController::newPatch()
 {
     m_rackModel->clear();
+    m_patches->clearCurrent();
     setError(QString());
-}
-
-void SynthController::savePatch(const QUrl &file)
-{
-    std::filesystem::path path = toPath(file);
-    if (path.extension() != ".json")
-        path += ".patch.json";
-    try {
-        PatchFile::save(m_rackModel->toJson(), path);
-    } catch (const PatchError &e) {
-        setError(QString::fromUtf8(e.what()));
-        return;
-    }
-    setError(QString());
-    emit notice(tr("opgeslagen: %1").arg(QString::fromStdString(path.filename().u8string())));
-}
-
-void SynthController::loadPatch(const QUrl &file)
-{
-    const std::filesystem::path path = toPath(file);
-    try {
-        // eerst het hele bestand lezen en controleren: bij een fout blijft het huidige rack staan
-        const QJsonObject patch = PatchFile::load(path);
-        m_rackModel->fromJson(patch);
-    } catch (const PatchError &e) {
-        setError(QString::fromUtf8(e.what()));
-        return;
-    }
-    setError(QString());
-    emit notice(tr("geladen: %1").arg(QString::fromStdString(path.filename().u8string())));
 }
 
 void SynthController::onAudioStarted()

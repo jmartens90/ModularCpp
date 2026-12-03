@@ -57,15 +57,25 @@ qt_add_qml_module(appModularSynth
         src/app/RackModel.h src/app/RackModel.cpp
         src/app/MidiDevice.h src/app/MidiDevice.cpp
         src/app/PatchFile.h src/app/PatchFile.cpp
+        src/app/PatchLibrary.h src/app/PatchLibrary.cpp
     QML_FILES
         qml/Main.qml
         qml/RackView.qml
         qml/ModulePanel.qml
         qml/Knob.qml
         qml/Jack.qml
+        qml/PatchPanel.qml
         qml/PanelLayout.js
 )
 target_include_directories(appModularSynth PRIVATE src src/app)
+
+# De voorbeeldpatches zitten in de app zelf (Qt-resource :/patches/...), zodat ze er altijd zijn
+file(GLOB PRESET_PATCHES CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/patches/*.patch.json")
+qt_add_resources(appModularSynth "presets"
+    PREFIX "/patches"
+    BASE patches
+    FILES ${PRESET_PATCHES}
+)
 
 target_link_libraries(appModularSynth PRIVATE synthcore rtmidi Qt6::Quick Qt6::Multimedia)
 

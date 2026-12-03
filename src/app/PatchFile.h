@@ -1,6 +1,7 @@
 #ifndef SYNTH_PATCHFILE_H
 #define SYNTH_PATCHFILE_H
 
+#include <QByteArray>
 #include <QJsonObject>
 #include <filesystem>
 #include <stdexcept>
@@ -31,6 +32,9 @@ public:
     // gooien PatchError als het niet lukt
     static void save(const QJsonObject &patch, const std::filesystem::path &path);
     static QJsonObject load(const std::filesystem::path &path);
+    // controleert de inhoud van een patch (ook voor de ingebouwde voorbeelden uit de resources);
+    // 'name' komt in de foutmelding
+    static QJsonObject parse(const QByteArray &json, const std::string &name);
 };
 
 } // namespace synth

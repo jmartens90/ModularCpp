@@ -1,8 +1,6 @@
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
-import QtQuick.Dialogs
-import QtCore
 import ModularSynth
 
 // Hoofdscherm: het rack, met onderaan de lade met modules. Het geluid staat altijd aan.
@@ -19,23 +17,12 @@ ApplicationWindow {
         onNotice: (text) => { messageLabel.text = text; messageTimer.restart() }
     }
 
-    // patches openen en opslaan (standaard in Documenten)
-    FileDialog {
-        id: saveDialog
-        title: "Patch opslaan"
-        fileMode: FileDialog.SaveFile
-        defaultSuffix: "patch.json"
-        nameFilters: ["Patches (*.patch.json)", "JSON (*.json)"]
-        currentFolder: StandardPaths.writableLocation(StandardPaths.DocumentsLocation)
-        onAccepted: synth.savePatch(selectedFile)
-    }
-    FileDialog {
-        id: openDialog
-        title: "Patch openen"
-        fileMode: FileDialog.OpenFile
-        nameFilters: ["Patches (*.patch.json)", "JSON (*.json)"]
-        currentFolder: StandardPaths.writableLocation(StandardPaths.DocumentsLocation)
-        onAccepted: synth.loadPatch(selectedFile)
+    // patches kiezen en opslaan, binnen de app
+    PatchPanel {
+        id: patchPanel
+        library: synth.patches
+        height: window.height
+        onClosed: keyCatcher.forceActiveFocus() // terug naar het toetsenbord-klavier
     }
 
     header: ToolBar {
@@ -46,8 +33,12 @@ ApplicationWindow {
             anchors.rightMargin: 12
             Label { text: "modular synth"; font.pixelSize: 20 }
             ToolButton { text: "nieuw"; onClicked: synth.newPatch() }
-            ToolButton { text: "openen…"; onClicked: openDialog.open() }
-            ToolButton { text: "opslaan…"; onClicked: saveDialog.open() }
+            ToolButton { text: "patches"; onClicked: patchPanel.open() }
+            Label {
+                text: synth.patches.current
+                color: "#888888"
+                font.italic: true
+            }
             Item { Layout.fillWidth: true }
             Label {
                 text: synth.midi.ports.length === 0 ? "midi: geen toestel  ·  speel met a w s e d f t g y h u j k"
@@ -80,6 +71,7 @@ ApplicationWindow {
         "g": 67, "y": 68, "h": 69, "u": 70, "j": 71, "k": 72
     })
     Item {
+        id: keyCatcher
         focus: true
         Keys.onPressed: (event) => {
             const note = window.keyNotes[event.text.toLowerCase()]
