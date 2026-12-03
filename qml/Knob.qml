@@ -7,6 +7,7 @@ Item {
     property string label: ""
     property color color: "#111111"
     property real u: 15
+    property bool toggle: false // aan/uit-knop in plaats van draaiknop
     signal moved(real newValue)
 
     function turnTo(v) {
@@ -17,8 +18,28 @@ Item {
     width: 2.8 * u
     height: 3.6 * u
 
+    // aan/uit-knop: een drukknop met een lampje
+    Rectangle {
+        id: button
+        visible: knob.toggle
+        width: 2.2 * knob.u
+        height: width
+        radius: knob.u * 0.3
+        anchors.horizontalCenter: parent.horizontalCenter
+        y: 0.1 * knob.u
+        color: knob.value >= 0.5 ? knob.color : "#ffffff"
+        border.color: knob.color
+        border.width: Math.max(2, knob.u / 7)
+
+        MouseArea {
+            anchors.fill: parent
+            onClicked: knob.turnTo(knob.value >= 0.5 ? 0 : 1)
+        }
+    }
+
     Rectangle {
         id: dial
+        visible: !knob.toggle
         width: 2.4 * knob.u
         height: width
         radius: width / 2
@@ -45,7 +66,7 @@ Item {
     }
 
     Text {
-        anchors.top: dial.bottom
+        anchors.top: knob.toggle ? button.bottom : dial.bottom
         anchors.topMargin: 1
         anchors.horizontalCenter: parent.horizontalCenter
         text: knob.label
@@ -55,6 +76,7 @@ Item {
 
     MouseArea {
         anchors.fill: dial
+        enabled: !knob.toggle
         preventStealing: true
         property real startY: 0
         property real startValue: 0

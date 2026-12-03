@@ -106,6 +106,7 @@ QVariantList RackModel::knobsOf(const QString &id) const
             {"id", param->id()},
             // het scherm werkt altijd met 0..1, het model rekent om naar het echte bereik
             {"value", range > 0.0f ? (param->value() - param->minimum()) / range : 0.0f},
+            {"toggle", param->isToggle()},
         };
     }
     return list;

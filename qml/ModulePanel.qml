@@ -91,6 +91,7 @@ Rectangle {
             y: c.y - 1.2 * panel.u
             value: modelData.value
             label: modelData.id
+            toggle: modelData.toggle
             color: panel.panelColor
             onMoved: (v) => panel.rack.setKnob(panel.moduleId, modelData.id, v)
         }

@@ -17,7 +17,7 @@ Sequencer::Sequencer(const QString &id, float sampleRate, int blockSize)
     for (int i = 0; i < kSteps; ++i)
         m_stepKnobs[i] = addParam("s" + QString::number(i), 0.0f, 1.0f, kDefaultSteps[i]);
     m_rate = addParam("rate", 0.0f, 1.0f, 0.45f);
-    m_run = addParam("run", 0.0f, 1.0f, 1.0f);
+    m_run = addParam("run", 0.0f, 1.0f, 1.0f, true);
     m_clock = addInput("clk");
     m_cv = addOutput("cv");
     m_gate = addOutput("gate");

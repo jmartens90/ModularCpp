@@ -66,7 +66,7 @@ protected:
     // enkel de afgeleide modules bouwen hun eigen paneel op
     Port *addInput(const QString &id);
     Port *addOutput(const QString &id);
-    Param *addParam(const QString &id, float minimum, float maximum, float defaultValue);
+    Param *addParam(const QString &id, float minimum, float maximum, float defaultValue, bool toggle = false);
 
 private:
     QString m_id;

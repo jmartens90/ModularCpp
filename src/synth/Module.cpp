@@ -49,9 +49,9 @@ Port *Module::addOutput(const QString &id)
     return m_outputs.back().get();
 }
 
-Param *Module::addParam(const QString &id, float minimum, float maximum, float defaultValue)
+Param *Module::addParam(const QString &id, float minimum, float maximum, float defaultValue, bool toggle)
 {
-    m_params.push_back(std::make_unique<Param>(id, minimum, maximum, defaultValue));
+    m_params.push_back(std::make_unique<Param>(id, minimum, maximum, defaultValue, toggle));
     return m_params.back().get();
 }
 

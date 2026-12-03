@@ -5,7 +5,7 @@ namespace synth {
 Clock::Clock(const QString &id, float sampleRate, int blockSize)
     : Module(id, sampleRate, blockSize),
       m_bpm(addParam("bpm", 0.0f, 1.0f, 0.4f)),
-      m_run(addParam("run", 0.0f, 1.0f, 1.0f)),
+      m_run(addParam("run", 0.0f, 1.0f, 1.0f, true)),
       m_quarter(addOutput("q")),
       m_eighth(addOutput("e")),
       m_sixteenth(addOutput("s")),
