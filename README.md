@@ -14,7 +14,7 @@ Gebaseerd op de web-synth van [jmartens90/website](https://github.com/jmartens90
 | 3a | OOP-kern: Module, Rack, kabels, basismodules (vereisten 1–10) | ✔ |
 | 2 | Audiomotor: één oscillator naar de speaker | ✔ |
 | 3 | Moduleraamwerk + basismodules | ✔ |
-| 4 | Rack-scherm: modules, knoppen, kabels | |
+| 4 | Rack-scherm: modules, knoppen, kabels | ✔ |
 | 5 | MIDI-keyboard | |
 | 6 | Patches opslaan en laden | |
 | 7 | Tutorial | |
@@ -210,9 +210,7 @@ classDiagram
         -QThread m_audioThread
         -AudioEngine* m_engine
         +playing bool
-        +tune double
-        +wave double
-        +volume double
+        +rack RackModel*
         +togglePlaying() void
         +startAudio() signal
         +stopAudio() signal
@@ -232,7 +230,15 @@ classDiagram
     }
     class RackModel {
         <<QAbstractListModel>>
-        gepland
+        -Rack& m_rack
+        -vector~Placement~ m_placements
+        +addModule(QString type) QString
+        +moveModule(QString id, int row, int pos) bool
+        +removeModule(QString id) void
+        +setKnob(QString id, QString param, double v) void
+        +connectPorts(QString a, QString pa, QString b, QString pb) bool
+        +disconnectInput(QString id, QString in) void
+        +cablesChanged() signal
     }
     class Tutorial {
         <<QObject>>
@@ -269,6 +275,7 @@ classDiagram
     ModuleFactory ..> Module : maakt
     AudioEngine --> Rack : rekent uit
     SynthController *-- Rack
+    SynthController *-- RackModel
     SynthController --> AudioEngine : audio-thread, signal/slot
     MidiDevice ..> MidiIn : noten via signal/slot
     PatchFile ..> Rack : opslaan/laden
