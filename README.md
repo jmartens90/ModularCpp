@@ -17,7 +17,7 @@ Gebaseerd op de web-synth van [jmartens90/website](https://github.com/jmartens90
 | 4 | Rack-scherm: modules, knoppen, kabels | ✔ |
 | 5 | MIDI-keyboard | ✔ |
 | 6 | Patches opslaan en laden | ✔ |
-| 7 | Tutorial | |
+| 7 | Tutorial en klavier op het scherm | ✔ |
 | 8 | Android-build, test op tablet | |
 | 9 | Unit tests, bug ticket, vereisten aanduiden | |
 
@@ -31,6 +31,12 @@ Gebaseerd op de web-synth van [jmartens90/website](https://github.com/jmartens90
 - **MIDI-keyboard:** plug het in (ook terwijl de app draait); het eerste toestel wordt meteen gebruikt, bovenaan kies je een ander.
   Zet een *midi in*-module in het rack en patch `cv` → vco `v/oct` en `gate` → env `gate`.
   Geen keyboard? Speel met de toetsen **a w s e d f t g y h u j k** (a = middelste C).
+- **Tutorial:** tik bovenaan op *tutorial*. Zes korte hoofdstukken (oscillator, eerste stem, filter, extra, zelf spelen,
+  diploma), elke stap één idee met een opdracht die de app zelf nakijkt. Wat je moet aanraken licht geel op; bij een
+  puzzel helpt het lampje (*hint*). Je eigen rack wordt opzijgezet en komt terug als je stopt. De lessen staan in
+  `tutorial/lessons.json`.
+- **Klavier op het scherm:** knop *klavier* bovenaan (twee octaven, − en + om te verschuiven; met meerdere vingers
+  tegelijk op een tablet). Werkt zoals een MIDI-keyboard: patch een *midi in*-module.
 - **Patches:** tik bovenaan op *patches*. Daar sla je het rack op onder een naam (*mijn patches*) en laad je een
   eigen patch of een van de **voorbeelden** die bij de app horen (melodie, speelbaar met PSoC/MIDI, toevalsmelodie,
   wind, drone, melodie met bas). *nieuw* maakt het rack leeg. Eigen patches staan in de datamap van de app
@@ -82,7 +88,7 @@ Android (stap 8) en MIDI (stap 5) krijgen hier later hun eigen uitleg.
 
 Vereiste 1: 1. UML diagram of the entire planned project
 
-Klassen met "gepland" komen in een volgende stap; de andere bestaan al (zie de stappen hierboven). Alles zit in de namespace `synth`.
+Alle klassen hieronder bestaan al. Alles zit in de namespace `synth`.
 
 ```mermaid
 classDiagram
@@ -299,19 +305,34 @@ classDiagram
         +disconnectInput(QString id, QString in) void
         +clear() void
         +toJson() QJsonObject
-        +fromJson(QJsonObject patch) void
+        +fromJson(QJsonObject patch) QMap
         +cablesChanged() signal
     }
     class Tutorial {
         <<QObject>>
-        gepland
         -vector~Chapter~ m_chapters
-        -int m_step
+        -QMap~QString,QString~ m_ids
+        -QJsonObject m_ownRack
+        +start() void
         +next() void
-        +stepChanged() signal
+        +showHint() void
+        +stop() void
+        -makeCheck(QJsonValue rule) function~bool()~
+        +changed() signal
+        +stepDone() signal
     }
-    class Chapter { gepland }
-    class Step { gepland }
+    class Chapter {
+        +QString name
+        +QJsonObject patch
+        +vector~Step~ steps
+    }
+    class Step {
+        +QString title
+        +QString task
+        +QStringList hints
+        +bool puzzle
+        +function~bool()~ isDone
+    }
 
     Module <|-- Oscillator
     Oscillator <|-- Vco
@@ -352,7 +373,8 @@ classDiagram
     RackModel --> Rack : toont in QML
     Tutorial *-- "1..*" Chapter
     Chapter *-- "1..*" Step
-    Tutorial --> Rack : controleert kabels
+    Tutorial --> RackModel : zet hoofdstuk klaar, controleert kabels en knoppen
+    SynthController *-- Tutorial
 ```
 
 ### Waar zit wat in de code
@@ -367,7 +389,7 @@ classDiagram
 | 51 eigen Qt-klasse | `src/app/SynthController.h` |
 | 34 template, 41 new, 42 delete | `src/synth/RingBuffer.h` |
 | 37 unsigned char | `src/synth/Clock.h`, `src/synth/Sequencer.h` |
-| 49 lambda | `src/synth/ModuleFactory.cpp` |
+| 49 lambda | `src/synth/ModuleFactory.cpp`, `src/app/Tutorial.cpp` (makeCheck) |
 | 27 dynamische polymorfie | `src/app/SynthController.cpp` |
 | 48 exceptions, 58 externe bibliotheek, 59 hardware | `src/app/MidiDevice.h`, `src/app/MidiDevice.cpp` |
 | 47 file-I/O | `src/app/PatchFile.cpp` |
