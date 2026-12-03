@@ -7,6 +7,7 @@
 
 #include <QObject>
 #include <QThread>
+#include <QUrl>
 #include <QtQml/qqmlregistration.h>
 #include <memory>
 
@@ -45,9 +46,15 @@ public:
     // noten van het computertoetsenbord (of een klavier op het scherm), zoals een MIDI-keyboard
     Q_INVOKABLE void keyboardNote(int note, bool pressed);
 
+    // patches (*.patch.json): fouten komen in 'error', een geslaagde actie als notice()
+    Q_INVOKABLE void newPatch();
+    Q_INVOKABLE void savePatch(const QUrl &file);
+    Q_INVOKABLE void loadPatch(const QUrl &file);
+
 signals:
     void playingChanged();
     void errorChanged();
+    void notice(const QString &text); // korte melding voor bovenaan het scherm
 
     // naar de audio-thread (queued: wordt daar uitgevoerd)
     void startAudio();

@@ -1,5 +1,6 @@
 #include "SynthController.h"
 
+#include "PatchFile.h"
 #include "synth/AudioEngine.h"
 #include "synth/MidiIn.h"
 
@@ -7,7 +8,19 @@ namespace synth {
 
 namespace {
 constexpr int kBlockSize = 256;
+
+// een bestandsnaam uit het QML-bestandsvenster naar een std::filesystem::path, zonder dat
+// accenten of andere tekens in de map verloren gaan (Windows werkt met wchar_t, de rest met UTF-8)
+std::filesystem::path toPath(const QUrl &file)
+{
+    const QString local = file.isLocalFile() ? file.toLocalFile() : file.toString();
+#ifdef _WIN32
+    return std::filesystem::path(local.toStdWString());
+#else
+    return std::filesystem::path(local.toStdString());
+#endif
 }
+} // namespace
 
 SynthController::SynthController(QObject *parent)
     : QObject(parent)
@@ -125,6 +138,42 @@ void SynthController::keyboardNote(int note, bool pressed)
         onNoteOn(note, 100);
     else
         onNoteOff(note);
+}
+
+void SynthController::newPatch()
+{
+    m_rackModel->clear();
+    setError(QString());
+}
+
+void SynthController::savePatch(const QUrl &file)
+{
+    std::filesystem::path path = toPath(file);
+    if (path.extension() != ".json")
+        path += ".patch.json";
+    try {
+        PatchFile::save(m_rackModel->toJson(), path);
+    } catch (const PatchError &e) {
+        setError(QString::fromUtf8(e.what()));
+        return;
+    }
+    setError(QString());
+    emit notice(tr("opgeslagen: %1").arg(QString::fromStdString(path.filename().u8string())));
+}
+
+void SynthController::loadPatch(const QUrl &file)
+{
+    const std::filesystem::path path = toPath(file);
+    try {
+        // eerst het hele bestand lezen en controleren: bij een fout blijft het huidige rack staan
+        const QJsonObject patch = PatchFile::load(path);
+        m_rackModel->fromJson(patch);
+    } catch (const PatchError &e) {
+        setError(QString::fromUtf8(e.what()));
+        return;
+    }
+    setError(QString());
+    emit notice(tr("geladen: %1").arg(QString::fromStdString(path.filename().u8string())));
 }
 
 void SynthController::onAudioStarted()
