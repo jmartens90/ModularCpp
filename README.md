@@ -16,7 +16,7 @@ Gebaseerd op de web-synth van [jmartens90/website](https://github.com/jmartens90
 | 3 | Moduleraamwerk + basismodules | ✔ |
 | 4 | Rack-scherm: modules, knoppen, kabels | ✔ |
 | 5 | MIDI-keyboard | ✔ |
-| 6 | Patches opslaan en laden | |
+| 6 | Patches opslaan en laden | ✔ |
 | 7 | Tutorial | |
 | 8 | Android-build, test op tablet | |
 | 9 | Unit tests, bug ticket, vereisten aanduiden | |
@@ -31,6 +31,8 @@ Gebaseerd op de web-synth van [jmartens90/website](https://github.com/jmartens90
 - **MIDI-keyboard:** plug het in (ook terwijl de app draait); het eerste toestel wordt meteen gebruikt, bovenaan kies je een ander.
   Zet een *midi in*-module in het rack en patch `cv` → vco `v/oct` en `gate` → env `gate`.
   Geen keyboard? Speel met de toetsen **a w s e d f t g y h u j k** (a = middelste C).
+- **Patch opslaan / openen:** *opslaan…* en *openen…* bovenaan (bestanden `*.patch.json`, standaard in Documenten).
+  *nieuw* maakt het rack leeg. Een kapot of vreemd bestand geeft een melding; het rack blijft dan zoals het was.
 - **Kabel verplaatsen:** sleep hem uit zijn ingang naar een andere ingang; laat je los in het niets, dan is hij weg.
 
 ## Bouwen vanaf een lege pc
@@ -228,6 +230,8 @@ classDiagram
         -AudioEngine* m_engine
         +playing bool
         +rack RackModel*
+        +savePatch(QUrl file) void
+        +loadPatch(QUrl file) void
         +startAudio() signal
         +stopAudio() signal
     }
@@ -242,9 +246,11 @@ classDiagram
         -handleMessage(vector~uchar~ msg) void
     }
     class PatchFile {
-        gepland
-        +save(Rack rack, QString path)$ void
-        +load(Rack rack, QString path)$ void
+        +save(QJsonObject patch, path file)$ void
+        +load(path file)$ QJsonObject
+    }
+    class PatchError {
+        <<std::runtime_error>>
     }
     class RackModel {
         <<QAbstractListModel>>
@@ -256,6 +262,9 @@ classDiagram
         +setKnob(QString id, QString param, double v) void
         +connectPorts(QString a, QString pa, QString b, QString pb) bool
         +disconnectInput(QString id, QString in) void
+        +clear() void
+        +toJson() QJsonObject
+        +fromJson(QJsonObject patch) void
         +cablesChanged() signal
     }
     class Tutorial {
@@ -297,7 +306,9 @@ classDiagram
     SynthController --> AudioEngine : audio-thread, signal/slot
     MidiDevice ..> MidiIn : noten via signal/slot
     SynthController *-- MidiDevice
-    PatchFile ..> Rack : opslaan/laden
+    PatchFile ..> PatchError : gooit
+    SynthController ..> PatchFile : opslaan/laden
+    RackModel ..> PatchFile : toJson/fromJson
     RackModel --> Rack : toont in QML
     Tutorial *-- "1..*" Chapter
     Chapter *-- "1..*" Step
@@ -319,3 +330,4 @@ classDiagram
 | 49 lambda | `src/synth/ModuleFactory.cpp` |
 | 27 dynamische polymorfie | `src/app/SynthController.cpp` |
 | 48 exceptions, 58 externe bibliotheek, 59 hardware | `src/app/MidiDevice.h`, `src/app/MidiDevice.cpp` |
+| 47 file-I/O | `src/app/PatchFile.cpp` |
