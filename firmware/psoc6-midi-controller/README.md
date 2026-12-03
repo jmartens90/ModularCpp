@@ -42,13 +42,12 @@ Zet je hand boven de LDR voor de laagste noot. Klopt het bereik niet in jouw lok
 ## De MIDI naar de synth krijgen
 
 Standaard (`MIDI_DIN 0`) gaan de MIDI-bytes over de **USB-kabel van de KitProg** (een seriële poort,
-115200 baud). De computer ziet dat nog niet als MIDI-toestel, dus er is een brug nodig:
+115200 baud, op Windows bv. *KitProg3 USB-UART (COM5)*).
 
-- **Windows:** installeer [loopMIDI](https://www.tobias-erichsen.de/software/loopmidi.html) (maak een poort aan) en
-  [Hairless MIDI<->Serial Bridge](https://projectgus.github.io/hairless-midiserial/): kies de COM-poort van de KitProg
-  (KitProg3 USB-UART), baud 115200 (Preferences), en als MIDI Out de loopMIDI-poort.
-- In de Modular Synth kies je bovenaan de loopMIDI-poort. Zet een *midi in*-module in het rack en patch
-  `cv` → vco `v/oct` en `gate` → env `gate`.
+De Modular Synth leest die poort **zelf** (Qt Serial Port, zie `src/app/SerialMidiDevice.h`): start de app,
+plug het bord in, en bovenaan verschijnt in het groen `psoc: COM5`. Er is geen brugprogramma nodig.
+Zet een *midi in*-module in het rack en patch `cv` → vco `v/oct` en `gate` → env `gate`.
+Een COM-poort kan maar door één programma tegelijk open zijn: sluit dus een seriële monitor of Hairless MIDI.
 
 Met `MIDI_DIN 1` stuurt de PSoC echte MIDI (31250 baud) op `MIDI_DIN_TX` (standaard P9_1). Via een
 DIN-MIDI-schakeling en een USB-MIDI-interface werkt dat zonder brug, ook op een tablet.
