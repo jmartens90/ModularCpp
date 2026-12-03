@@ -240,8 +240,8 @@ void RackModel::setKnob(const QString &id, const QString &param, double value)
     if (!p)
         return;
     p->setValue(p->minimum() + static_cast<float>(value) * (p->maximum() - p->minimum()));
-    const int index = indexOf(id);
-    emit dataChanged(this->index(index), this->index(index), {KnobsRole});
+    // geen dataChanged: de knop op het scherm toont zijn eigen stand al. Een dataChanged zou
+    // alle knoppen van de module opnieuw aanmaken, midden in het slepen.
 }
 
 bool RackModel::isInput(const QString &id, const QString &port) const

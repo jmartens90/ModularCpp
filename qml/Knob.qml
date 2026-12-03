@@ -9,6 +9,11 @@ Item {
     property real u: 15
     signal moved(real newValue)
 
+    function turnTo(v) {
+        value = Math.min(1, Math.max(0, v))
+        moved(value)
+    }
+
     width: 2.8 * u
     height: 3.6 * u
 
@@ -54,10 +59,7 @@ Item {
         property real startY: 0
         property real startValue: 0
         onPressed: (mouse) => { startY = mouse.y; startValue = knob.value }
-        onPositionChanged: (mouse) => {
-            const v = Math.min(1, Math.max(0, startValue + (startY - mouse.y) / (10 * knob.u)))
-            knob.moved(v)
-        }
-        onWheel: (wheel) => knob.moved(Math.min(1, Math.max(0, knob.value + wheel.angleDelta.y / 2400)))
+        onPositionChanged: (mouse) => knob.turnTo(startValue + (startY - mouse.y) / (10 * knob.u))
+        onWheel: (wheel) => knob.turnTo(knob.value + wheel.angleDelta.y / 2400)
     }
 }
