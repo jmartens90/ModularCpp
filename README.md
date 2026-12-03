@@ -15,7 +15,7 @@ Gebaseerd op de web-synth van [jmartens90/website](https://github.com/jmartens90
 | 2 | Audiomotor: één oscillator naar de speaker | ✔ |
 | 3 | Moduleraamwerk + basismodules | ✔ |
 | 4 | Rack-scherm: modules, knoppen, kabels | ✔ |
-| 5 | MIDI-keyboard | |
+| 5 | MIDI-keyboard | ✔ |
 | 6 | Patches opslaan en laden | |
 | 7 | Tutorial | |
 | 8 | Android-build, test op tablet | |
@@ -28,6 +28,9 @@ Gebaseerd op de web-synth van [jmartens90/website](https://github.com/jmartens90
 - **Knop draaien:** sleep omhoog of omlaag, of gebruik het muiswiel. *run* is een aan/uit-drukknop.
 - **Kabel leggen:** sleep van een jack naar een andere (een uitgang naar een ingang).
 - **Kabel weghalen:** tik op de ingang (die kabel) of op de uitgang (al zijn kabels).
+- **MIDI-keyboard:** plug het in (ook terwijl de app draait); het eerste toestel wordt meteen gebruikt, bovenaan kies je een ander.
+  Zet een *midi in*-module in het rack en patch `cv` → vco `v/oct` en `gate` → env `gate`.
+  Geen keyboard? Speel met de toetsen **a w s e d f t g y h u j k** (a = middelste C).
 - **Kabel verplaatsen:** sleep hem uit zijn ingang naar een andere ingang; laat je los in het niets, dan is hij weg.
 
 ## Bouwen vanaf een lege pc
@@ -40,8 +43,10 @@ Gebaseerd op de web-synth van [jmartens90/website](https://github.com/jmartens90
      - **Qt Multimedia** (onder *Additional Libraries*)
    - onder *Developer and Designer Tools*: **Qt Creator**, **CMake** en **Ninja**
      (op Windows ook dezelfde **MinGW**-versie als hierboven).
-3. Alleen Linux: installeer nog een compiler en OpenGL-headers, bv. op Ubuntu
-   `sudo apt install build-essential libgl1-mesa-dev`.
+3. Alleen Linux: installeer nog een compiler, OpenGL- en ALSA-headers (voor MIDI), bv. op Ubuntu
+   `sudo apt install build-essential libgl1-mesa-dev libasound2-dev`.
+
+De MIDI-bibliotheek RtMidi zit al in de map `thirdparty/`; daarvoor hoef je niets te installeren.
 
 ### 2. Haal de code
 ```
@@ -163,9 +168,12 @@ classDiagram
     }
 
     class MidiIn {
-        gepland
-        +onNoteOn(int note, int velocity) void
-        +onNoteOff(int note) void
+        -vector~uint8_t~ m_held
+        -atomic~float~ m_noteCv
+        +process(int frames) void
+        +noteOn(uint8_t note, uint8_t velocity) void
+        +noteOff(uint8_t note) void
+        +controlChange(uint8_t cc, uint8_t value) void
     }
     class Sequencer {
         -uint8_t m_step
@@ -224,12 +232,14 @@ classDiagram
         +stopAudio() signal
     }
     class MidiDevice {
-        <<QObject>>
-        gepland
+        <<QObject, RtMidi>>
         -unique_ptr~RtMidiIn~ m_input
-        +openPort(unsigned int index) void
+        -QStringList m_ports
+        +openPort(int index) void
         +noteOn(int note, int velocity) signal
         +noteOff(int note) signal
+        +controlChange(int cc, int value) signal
+        -handleMessage(vector~uchar~ msg) void
     }
     class PatchFile {
         gepland
@@ -286,6 +296,7 @@ classDiagram
     SynthController *-- RackModel
     SynthController --> AudioEngine : audio-thread, signal/slot
     MidiDevice ..> MidiIn : noten via signal/slot
+    SynthController *-- MidiDevice
     PatchFile ..> Rack : opslaan/laden
     RackModel --> Rack : toont in QML
     Tutorial *-- "1..*" Chapter
@@ -306,3 +317,5 @@ classDiagram
 | 34 template, 41 new, 42 delete | `src/synth/RingBuffer.h` |
 | 37 unsigned char | `src/synth/Clock.h`, `src/synth/Sequencer.h` |
 | 49 lambda | `src/synth/ModuleFactory.cpp` |
+| 27 dynamische polymorfie | `src/app/SynthController.cpp` |
+| 48 exceptions, 58 externe bibliotheek, 59 hardware | `src/app/MidiDevice.h`, `src/app/MidiDevice.cpp` |
