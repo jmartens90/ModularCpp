@@ -5,6 +5,7 @@
 
 #include <QAbstractListModel>
 #include <QJsonObject>
+#include <QMap>
 #include <QVariantList>
 #include <QtQml/qqmlregistration.h>
 
@@ -73,8 +74,15 @@ public:
 
     // de hele patch (modules met plaats en knoppen, kabels) als JSON, en terug.
     // fromJson vervangt het huidige rack; gooit PatchError als er geen modules-lijst in staat.
+    // Geeft terug welke id uit het bestand welke nieuwe id kreeg (de tutorial gebruikt dat).
     QJsonObject toJson() const;
-    void fromJson(const QJsonObject &patch);
+    QMap<QString, QString> fromJson(const QJsonObject &patch);
+
+    // voor de tutorial: knopstand (0..1) lezen en zetten vanuit de code (het scherm volgt),
+    // en nagaan of een kabel bestaat
+    double knobValue(const QString &id, const QString &param) const;
+    void setKnobFromCode(const QString &id, const QString &param, double value);
+    bool hasCable(const QString &fromId, const QString &output, const QString &toId, const QString &input) const;
 
 signals:
     void cablesChanged();

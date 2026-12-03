@@ -6,6 +6,7 @@
 #include <QHash>
 #include <QJsonArray>
 #include <QMap>
+#include <algorithm>
 #include <QVariantMap>
 
 namespace synth {
@@ -250,7 +251,7 @@ QJsonObject RackModel::toJson() const
     return QJsonObject{{"modules", modules}, {"cables", cables}};
 }
 
-void RackModel::fromJson(const QJsonObject &patch)
+QMap<QString, QString> RackModel::fromJson(const QJsonObject &patch)
 {
     if (!patch.value(QStringLiteral("modules")).isArray())
         throw PatchError("Er staan geen modules in deze patch.");
@@ -291,6 +292,37 @@ void RackModel::fromJson(const QJsonObject &patch)
                            to, cable.value(QStringLiteral("input")).toString());
     }
     emit cablesChanged();
+    return newIds;
+}
+
+double RackModel::knobValue(const QString &id, const QString &param) const
+{
+    const Module *module = m_rack.module(id);
+    if (!module)
+        return 0.0;
+    for (const auto &p : module->params()) {
+        if (p->id() != param)
+            continue;
+        const float range = p->maximum() - p->minimum();
+        return range > 0.0f ? (p->value() - p->minimum()) / range : 0.0;
+    }
+    return 0.0;
+}
+
+void RackModel::setKnobFromCode(const QString &id, const QString &param, double value)
+{
+    setKnob(id, param, value);
+    // hier wel dataChanged: niemand sleept aan de knop, het scherm moet de nieuwe stand tonen
+    const int row = indexOf(id);
+    if (row >= 0)
+        emit dataChanged(index(row), index(row), {KnobsRole});
+}
+
+bool RackModel::hasCable(const QString &fromId, const QString &output, const QString &toId, const QString &input) const
+{
+    return std::any_of(m_rack.cables().begin(), m_rack.cables().end(), [&](const Cable &c) {
+        return c.fromModule->id() == fromId && c.from->id() == output && c.toModule->id() == toId && c.to->id() == input;
+    });
 }
 
 void RackModel::removeModule(const QString &id)
