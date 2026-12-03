@@ -46,8 +46,10 @@ qt_add_qml_module(appModularSynth
     VERSION 1.0
     SOURCES
         src/app/SynthController.h src/app/SynthController.cpp
+        src/app/RackModel.h src/app/RackModel.cpp
     QML_FILES
         qml/Main.qml
+
 )
 target_include_directories(appModularSynth PRIVATE src src/app)
 
