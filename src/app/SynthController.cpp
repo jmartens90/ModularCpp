@@ -39,6 +39,9 @@ SynthController::SynthController(QObject *parent)
 
     m_audioThread.setObjectName(QStringLiteral("audio"));
     m_audioThread.start(QThread::TimeCriticalPriority);
+
+    // het geluid staat altijd aan: wat je hoort, hangt enkel af van de patch (zoals een echt rack)
+    emit startAudio();
 }
 
 SynthController::~SynthController()
@@ -76,15 +79,6 @@ void SynthController::buildDemoPatch()
     m_rack->module(env)->param("rel")->setValue(0.15f);
     m_rack->module(dly)->param("fb")->setValue(0.3f);
     m_rack->module(out)->param("vol")->setValue(0.4f);
-}
-
-void SynthController::togglePlaying()
-{
-    setError(QString());
-    if (m_playing)
-        emit stopAudio();
-    else
-        emit startAudio();
 }
 
 void SynthController::onAudioStarted()

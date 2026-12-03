@@ -3,7 +3,7 @@ import QtQuick.Controls
 import QtQuick.Layouts
 import ModularSynth
 
-// Hoofdscherm: bovenaan speel/stop, in het midden het rack, onderaan de lade met modules.
+// Hoofdscherm: het rack, met onderaan de lade met modules. Het geluid staat altijd aan.
 ApplicationWindow {
     id: window
     width: 1280
@@ -26,10 +26,6 @@ ApplicationWindow {
                 id: messageLabel
                 color: "#e0452b"
                 text: synth.error
-            }
-            Button {
-                text: synth.playing ? "stop" : "speel"
-                onClicked: synth.togglePlaying()
             }
         }
     }
@@ -63,15 +59,31 @@ ApplicationWindow {
                 padding: 6
                 Repeater {
                     model: synth.rack.moduleTypes
-                    Button {
+                    // eigen knop i.p.v. Button: de standaardstijl van Windows negeert de kleuren
+                    Rectangle {
+                        id: drawerButton
                         required property string modelData
-                        text: "+ " + synth.rack.titleOf(modelData).replace("&", "&&") // & is anders een sneltoets
-                        palette.button: synth.rack.colorOf(modelData)
-                        palette.buttonText: "#ffffff"
-                        onClicked: {
-                            if (synth.rack.addModule(modelData) === "") {
-                                messageLabel.text = "het rack is vol"
-                                messageTimer.restart()
+                        width: drawerText.implicitWidth + 24
+                        height: 36
+                        radius: 4
+                        color: drawerMouse.pressed ? Qt.darker(synth.rack.colorOf(modelData), 1.3)
+                                                   : synth.rack.colorOf(modelData)
+                        Text {
+                            id: drawerText
+                            anchors.centerIn: parent
+                            text: "+ " + synth.rack.titleOf(drawerButton.modelData)
+                            color: "#ffffff"
+                            font.pixelSize: 14
+                            font.bold: true
+                        }
+                        MouseArea {
+                            id: drawerMouse
+                            anchors.fill: parent
+                            onClicked: {
+                                if (synth.rack.addModule(drawerButton.modelData) === "") {
+                                    messageLabel.text = "het rack is vol"
+                                    messageTimer.restart()
+                                }
                             }
                         }
                     }

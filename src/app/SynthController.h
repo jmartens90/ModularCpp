@@ -19,8 +19,8 @@ class AudioEngine;
 // Vereiste 51: 51. useful Qt class (self made)
 // "SynthController is een eigen QObject-klasse die met QML_ELEMENT rechtstreeks in QML
 // gebruikt wordt (SynthController { id: synth }). Hij maakt het rack en de audio-thread,
-// geeft het rack als RackModel aan het scherm en zet de geluidskaart aan en uit met
-// de playing-property. Zo blijft het scherm in QML en alle logica in C++."
+// geeft het rack als RackModel aan het scherm en start de geluidskaart zodra de app opent
+// (playing en error tonen of dat gelukt is). Zo blijft het scherm in QML en alle logica in C++."
 class SynthController : public QObject
 {
     Q_OBJECT
@@ -37,8 +37,6 @@ public:
     bool isPlaying() const { return m_playing; }
     const QString &error() const { return m_error; }
     RackModel *rackModel() const { return m_rackModel; }
-
-    Q_INVOKABLE void togglePlaying();
 
 signals:
     void playingChanged();

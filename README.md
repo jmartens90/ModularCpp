@@ -211,7 +211,6 @@ classDiagram
         -AudioEngine* m_engine
         +playing bool
         +rack RackModel*
-        +togglePlaying() void
         +startAudio() signal
         +stopAudio() signal
     }
