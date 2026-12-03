@@ -245,6 +245,12 @@ void RackModel::setKnob(const QString &id, const QString &param, double value)
     // alle knoppen van de module opnieuw aanmaken, midden in het slepen.
 }
 
+void RackModel::disconnectOutput(const QString &id, const QString &output)
+{
+    m_rack.disconnectOutput(m_rack.module(id), output);
+    emit cablesChanged();
+}
+
 bool RackModel::isInput(const QString &id, const QString &port) const
 {
     Module *module = m_rack.module(id);

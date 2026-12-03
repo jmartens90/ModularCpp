@@ -21,6 +21,15 @@ Gebaseerd op de web-synth van [jmartens90/website](https://github.com/jmartens90
 | 8 | Android-build, test op tablet | |
 | 9 | Unit tests, bug ticket, vereisten aanduiden | |
 
+## Bediening
+
+- **Module toevoegen:** tik op een knop in de lade onderaan; de module komt op de eerste vrije plaats.
+- **Module verplaatsen / verwijderen:** sleep aan de gekleurde titel / tik op ×.
+- **Knop draaien:** sleep omhoog of omlaag, of gebruik het muiswiel. *run* is een aan/uit-drukknop.
+- **Kabel leggen:** sleep van een jack naar een andere (een uitgang naar een ingang).
+- **Kabel weghalen:** tik op de ingang (die kabel) of op de uitgang (al zijn kabels).
+- **Kabel verplaatsen:** sleep hem uit zijn ingang naar een andere ingang; laat je los in het niets, dan is hij weg.
+
 ## Bouwen vanaf een lege pc
 
 ### 1. Installeer Qt

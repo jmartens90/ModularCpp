@@ -61,6 +61,7 @@ public:
     Q_INVOKABLE bool connectPorts(const QString &moduleA, const QString &portA,
                                   const QString &moduleB, const QString &portB);
     Q_INVOKABLE void disconnectInput(const QString &id, const QString &input);
+    Q_INVOKABLE void disconnectOutput(const QString &id, const QString &output);
     Q_INVOKABLE bool isInput(const QString &id, const QString &port) const;
 
     Q_INVOKABLE QString titleOf(const QString &type) const;

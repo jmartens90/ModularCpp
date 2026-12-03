@@ -31,20 +31,66 @@ Flickable {
     function panelMoved() { cables.requestPaint() }
     function say(text) { message(text) }
 
-    // ---------- kabel leggen ----------
-    property var dragFrom: null
+    // ---------- kabels leggen en weghalen ----------
+    // - sleep van een jack naar een andere: nieuwe kabel
+    // - tik op een ingang: zijn kabel eruit; tik op een uitgang: al zijn kabels eruit
+    // - sleep vanuit een ingang met een kabel: je neemt die kabel op; laat los op een andere
+    //   ingang om hem te verplaatsen, of in het niets om hem weg te doen
+    property var dragFrom: null   // de jack waar de getekende kabel vertrekt
     property point dragTo
-    function beginCable(j, p) { dragFrom = j; dragTo = p; cables.requestPaint() }
-    function dragCable(p) { if (dragFrom) { dragTo = p; cables.requestPaint() } }
+    property point pressPoint
+    property var pressedJack: null
+    property var pickedUp: null   // de kabel die je uit een ingang hebt opgenomen
+
+    function cableInto(j) {
+        for (const c of rack.cables)
+            if (c.to === j.moduleId && c.input === j.port)
+                return c
+        return null
+    }
+
+    function beginCable(j, p) {
+        pressedJack = j
+        pressPoint = p
+        dragTo = p
+        pickedUp = j.input ? cableInto(j) : null
+        if (pickedUp) {
+            // kabel losmaken aan de ingang; hij hangt nu nog aan zijn uitgang
+            rack.disconnectInput(j.moduleId, j.port)
+            dragFrom = jacks[key(pickedUp.from, pickedUp.output)] || null
+        } else {
+            dragFrom = j
+        }
+        cables.requestPaint()
+    }
+
+    function dragCable(p) {
+        if (!pressedJack) return
+        dragTo = p
+        cables.requestPaint()
+    }
+
     function endCable(p) {
+        const pressed = pressedJack
         const from = dragFrom
+        const picked = pickedUp
+        pressedJack = null
         dragFrom = null
-        const target = jackAt(p)
-        if (from && target === from) {
-            if (from.input) rack.disconnectInput(from.moduleId, from.port) // tik op een ingang: kabel eruit
-        } else if (from && target) {
-            if (!rack.connectPorts(from.moduleId, from.port, target.moduleId, target.port))
-                say("verbind een uitgang met een ingang")
+        pickedUp = null
+        if (!pressed) return
+
+        const tap = Math.abs(p.x - pressPoint.x) < 0.8 * u && Math.abs(p.y - pressPoint.y) < 0.8 * u
+        if (tap) {
+            if (!pressed.input)
+                rack.disconnectOutput(pressed.moduleId, pressed.port) // tik op uitgang: alles eruit
+            // tik op een ingang: de kabel is bij het indrukken al losgemaakt
+        } else {
+            const target = jackAt(p)
+            if (from && target && target !== from) {
+                if (!rack.connectPorts(from.moduleId, from.port, target.moduleId, target.port))
+                    say("verbind een uitgang met een ingang")
+            }
+            // losgelaten in het niets: een opgenomen kabel blijft weg
         }
         cables.requestPaint()
     }
@@ -103,8 +149,8 @@ Flickable {
                     ctx.strokeStyle = c.color
                     sagCurve(ctx, a.centerIn(content), b.centerIn(content))
                 }
-                if (view.dragFrom) {
-                    ctx.strokeStyle = "#888888"
+                if (view.dragFrom && view.pressedJack) {
+                    ctx.strokeStyle = view.pickedUp ? view.pickedUp.color : "#888888"
                     sagCurve(ctx, view.dragFrom.centerIn(content), view.dragTo)
                 }
             }

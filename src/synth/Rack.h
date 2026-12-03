@@ -32,6 +32,8 @@ public:
     // kabel van uitgang naar ingang; false als een van de jacks niet bestaat
     bool connect(Module *from, const QString &outputId, Module *to, const QString &inputId);
     void disconnect(Module *to, const QString &inputId);
+    // alle kabels die uit deze uitgang vertrekken
+    void disconnectOutput(Module *from, const QString &outputId);
     const std::vector<Cable> &cables() const { return m_cables; }
 
     // rekent 'frames' samples uit (max blockSize) en schrijft de som van alle out-modules naar 'out'

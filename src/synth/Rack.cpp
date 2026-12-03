@@ -70,6 +70,16 @@ void Rack::disconnect(Module *to, const QString &inputId)
     refreshConnectedFlags();
 }
 
+void Rack::disconnectOutput(Module *from, const QString &outputId)
+{
+    std::lock_guard<std::mutex> lock(m_mutex);
+    Port *out = from ? from->output(outputId) : nullptr;
+    m_cables.erase(std::remove_if(m_cables.begin(), m_cables.end(),
+                                  [out](const Cable &c) { return c.from == out; }),
+                   m_cables.end());
+    refreshConnectedFlags();
+}
+
 void Rack::process(float *out, int frames)
 {
     std::lock_guard<std::mutex> lock(m_mutex);
