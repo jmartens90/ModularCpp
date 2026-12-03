@@ -1,0 +1,121 @@
+{
+    "format": "modular-synth-patch",
+    "version": 1,
+    "name": "Speelbaar (PSoC / MIDI)",
+    "description": "Speel met de PSoC 6, een MIDI-keyboard of de toetsen a..k. De slider (CC1) opent het filter.",
+    "modules": [
+        {
+            "id": "midi1",
+            "type": "midi",
+            "row": 0,
+            "position": 0,
+            "params": {}
+        },
+        {
+            "id": "vco1",
+            "type": "vco",
+            "row": 0,
+            "position": 6,
+            "params": {
+                "tune": 0.558,
+                "wave": 0.67
+            }
+        },
+        {
+            "id": "env1",
+            "type": "env",
+            "row": 0,
+            "position": 14,
+            "params": {
+                "att": 0.005,
+                "rel": 0.4
+            }
+        },
+        {
+            "id": "vcf1",
+            "type": "vcf",
+            "row": 0,
+            "position": 20,
+            "params": {
+                "cutoff": 0.45,
+                "res": 0.4
+            }
+        },
+        {
+            "id": "vca1",
+            "type": "vca",
+            "row": 0,
+            "position": 28,
+            "params": {}
+        },
+        {
+            "id": "dly1",
+            "type": "dly",
+            "row": 0,
+            "position": 32,
+            "params": {
+                "time": 0.35,
+                "fb": 0.25
+            }
+        },
+        {
+            "id": "out1",
+            "type": "out",
+            "row": 0,
+            "position": 38,
+            "params": {
+                "vol": 0.5
+            }
+        }
+    ],
+    "cables": [
+        {
+            "from": "midi1",
+            "output": "cv",
+            "to": "vco1",
+            "input": "voct"
+        },
+        {
+            "from": "midi1",
+            "output": "gate",
+            "to": "env1",
+            "input": "gate"
+        },
+        {
+            "from": "midi1",
+            "output": "mod",
+            "to": "vcf1",
+            "input": "cv"
+        },
+        {
+            "from": "vco1",
+            "output": "out",
+            "to": "vcf1",
+            "input": "in"
+        },
+        {
+            "from": "vcf1",
+            "output": "out",
+            "to": "vca1",
+            "input": "in"
+        },
+        {
+            "from": "env1",
+            "output": "out",
+            "to": "vca1",
+            "input": "cv"
+        },
+        {
+            "from": "vca1",
+            "output": "out",
+            "to": "dly1",
+            "input": "in"
+        },
+        {
+            "from": "dly1",
+            "output": "out",
+            "to": "out1",
+            "input": "in"
+        }
+    ]
+}

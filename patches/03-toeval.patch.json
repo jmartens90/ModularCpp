@@ -1,0 +1,129 @@
+{
+    "format": "modular-synth-patch",
+    "version": 1,
+    "name": "Toevalsmelodie",
+    "description": "Sample & hold neemt op elke achtste een toevallige spanning uit de ruis: een melodie die nooit herhaalt.",
+    "modules": [
+        {
+            "id": "noise1",
+            "type": "noise",
+            "row": 0,
+            "position": 0,
+            "params": {
+                "level": 0.8
+            }
+        },
+        {
+            "id": "clock1",
+            "type": "clock",
+            "row": 0,
+            "position": 4,
+            "params": {
+                "bpm": 0.3
+            }
+        },
+        {
+            "id": "sh1",
+            "type": "sh",
+            "row": 0,
+            "position": 10,
+            "params": {}
+        },
+        {
+            "id": "vco1",
+            "type": "vco",
+            "row": 0,
+            "position": 14,
+            "params": {
+                "tune": 0.4,
+                "wave": 0.33
+            }
+        },
+        {
+            "id": "env1",
+            "type": "env",
+            "row": 0,
+            "position": 22,
+            "params": {
+                "att": 0.005,
+                "rel": 0.2
+            }
+        },
+        {
+            "id": "vca1",
+            "type": "vca",
+            "row": 0,
+            "position": 28,
+            "params": {}
+        },
+        {
+            "id": "dly1",
+            "type": "dly",
+            "row": 0,
+            "position": 32,
+            "params": {
+                "time": 0.5,
+                "fb": 0.45
+            }
+        },
+        {
+            "id": "out1",
+            "type": "out",
+            "row": 0,
+            "position": 38,
+            "params": {
+                "vol": 0.35
+            }
+        }
+    ],
+    "cables": [
+        {
+            "from": "noise1",
+            "output": "out",
+            "to": "sh1",
+            "input": "in"
+        },
+        {
+            "from": "clock1",
+            "output": "e",
+            "to": "sh1",
+            "input": "clk"
+        },
+        {
+            "from": "sh1",
+            "output": "out",
+            "to": "vco1",
+            "input": "voct"
+        },
+        {
+            "from": "clock1",
+            "output": "e",
+            "to": "env1",
+            "input": "gate"
+        },
+        {
+            "from": "vco1",
+            "output": "out",
+            "to": "vca1",
+            "input": "in"
+        },
+        {
+            "from": "env1",
+            "output": "out",
+            "to": "vca1",
+            "input": "cv"
+        },
+        {
+            "from": "vca1",
+            "output": "out",
+            "to": "dly1",
+            "input": "in"
+        },
+        {
+            "from": "dly1",
+            "output": "out",
+            "to": "out1",
+            "input": "in"
+        }
+    ]
+}

@@ -1,0 +1,233 @@
+{
+    "format": "modular-synth-patch",
+    "version": 1,
+    "name": "Melodie met bas",
+    "description": "Boven een melodie, onder een bas die dezelfde klok volgt maar trager stapt: beide rijen in gebruik.",
+    "modules": [
+        {
+            "id": "clock1",
+            "type": "clock",
+            "row": 0,
+            "position": 0,
+            "params": {
+                "bpm": 0.35
+            }
+        },
+        {
+            "id": "seq1",
+            "type": "seq",
+            "row": 0,
+            "position": 6,
+            "params": {
+                "s0": 0.1,
+                "s1": 0.5,
+                "s2": 0.7,
+                "s3": 0.5,
+                "s4": 0.9,
+                "s5": 0.7,
+                "s6": 0.5,
+                "s7": 0.3
+            }
+        },
+        {
+            "id": "vco1",
+            "type": "vco",
+            "row": 0,
+            "position": 20,
+            "params": {
+                "tune": 0.35,
+                "wave": 0.33
+            }
+        },
+        {
+            "id": "env1",
+            "type": "env",
+            "row": 0,
+            "position": 28,
+            "params": {
+                "att": 0.005,
+                "rel": 0.12
+            }
+        },
+        {
+            "id": "vca1",
+            "type": "vca",
+            "row": 0,
+            "position": 34,
+            "params": {}
+        },
+        {
+            "id": "mix1",
+            "type": "mix",
+            "row": 0,
+            "position": 38,
+            "params": {
+                "level": 0.6
+            }
+        },
+        {
+            "id": "dly1",
+            "type": "dly",
+            "row": 0,
+            "position": 42,
+            "params": {
+                "time": 0.4,
+                "fb": 0.35
+            }
+        },
+        {
+            "id": "out1",
+            "type": "out",
+            "row": 0,
+            "position": 48,
+            "params": {
+                "vol": 0.35
+            }
+        },
+        {
+            "id": "seq2",
+            "type": "seq",
+            "row": 1,
+            "position": 0,
+            "params": {
+                "s0": 0.0,
+                "s1": 0.0,
+                "s2": 0.3,
+                "s3": 0.0,
+                "s4": 0.5,
+                "s5": 0.0,
+                "s6": 0.3,
+                "s7": 0.2
+            }
+        },
+        {
+            "id": "vco2",
+            "type": "vco",
+            "row": 1,
+            "position": 14,
+            "params": {
+                "tune": 0.22,
+                "wave": 1.0
+            }
+        },
+        {
+            "id": "env2",
+            "type": "env",
+            "row": 1,
+            "position": 22,
+            "params": {
+                "att": 0.005,
+                "rel": 0.3
+            }
+        },
+        {
+            "id": "vcf2",
+            "type": "vcf",
+            "row": 1,
+            "position": 28,
+            "params": {
+                "cutoff": 0.35,
+                "res": 0.5
+            }
+        },
+        {
+            "id": "vca2",
+            "type": "vca",
+            "row": 1,
+            "position": 36,
+            "params": {}
+        }
+    ],
+    "cables": [
+        {
+            "from": "clock1",
+            "output": "e",
+            "to": "seq1",
+            "input": "clk"
+        },
+        {
+            "from": "seq1",
+            "output": "cv",
+            "to": "vco1",
+            "input": "voct"
+        },
+        {
+            "from": "seq1",
+            "output": "gate",
+            "to": "env1",
+            "input": "gate"
+        },
+        {
+            "from": "vco1",
+            "output": "out",
+            "to": "vca1",
+            "input": "in"
+        },
+        {
+            "from": "env1",
+            "output": "out",
+            "to": "vca1",
+            "input": "cv"
+        },
+        {
+            "from": "vca1",
+            "output": "out",
+            "to": "mix1",
+            "input": "1"
+        },
+        {
+            "from": "clock1",
+            "output": "q",
+            "to": "seq2",
+            "input": "clk"
+        },
+        {
+            "from": "seq2",
+            "output": "cv",
+            "to": "vco2",
+            "input": "voct"
+        },
+        {
+            "from": "seq2",
+            "output": "gate",
+            "to": "env2",
+            "input": "gate"
+        },
+        {
+            "from": "vco2",
+            "output": "out",
+            "to": "vcf2",
+            "input": "in"
+        },
+        {
+            "from": "vcf2",
+            "output": "out",
+            "to": "vca2",
+            "input": "in"
+        },
+        {
+            "from": "env2",
+            "output": "out",
+            "to": "vca2",
+            "input": "cv"
+        },
+        {
+            "from": "vca2",
+            "output": "out",
+            "to": "mix1",
+            "input": "2"
+        },
+        {
+            "from": "mix1",
+            "output": "out",
+            "to": "dly1",
+            "input": "in"
+        },
+        {
+            "from": "dly1",
+            "output": "out",
+            "to": "out1",
+            "input": "in"
+        }
+    ]
+}

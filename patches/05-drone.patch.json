@@ -1,0 +1,112 @@
+{
+    "format": "modular-synth-patch",
+    "version": 1,
+    "name": "Drone",
+    "description": "Twee oscillators een kwint uit elkaar, gemengd, met een lfo op het filter.",
+    "modules": [
+        {
+            "id": "vco1",
+            "type": "vco",
+            "row": 0,
+            "position": 0,
+            "params": {
+                "tune": 0.25,
+                "wave": 0.67
+            }
+        },
+        {
+            "id": "sine1",
+            "type": "sine",
+            "row": 0,
+            "position": 8,
+            "params": {
+                "tune": 0.338
+            }
+        },
+        {
+            "id": "lfo1",
+            "type": "lfo",
+            "row": 0,
+            "position": 14,
+            "params": {
+                "tune": 0.1
+            }
+        },
+        {
+            "id": "mix1",
+            "type": "mix",
+            "row": 0,
+            "position": 18,
+            "params": {
+                "level": 0.5
+            }
+        },
+        {
+            "id": "vcf1",
+            "type": "vcf",
+            "row": 0,
+            "position": 22,
+            "params": {
+                "cutoff": 0.4,
+                "res": 0.5
+            }
+        },
+        {
+            "id": "dly1",
+            "type": "dly",
+            "row": 0,
+            "position": 30,
+            "params": {
+                "time": 0.7,
+                "fb": 0.4
+            }
+        },
+        {
+            "id": "out1",
+            "type": "out",
+            "row": 0,
+            "position": 36,
+            "params": {
+                "vol": 0.4
+            }
+        }
+    ],
+    "cables": [
+        {
+            "from": "vco1",
+            "output": "out",
+            "to": "mix1",
+            "input": "1"
+        },
+        {
+            "from": "sine1",
+            "output": "out",
+            "to": "mix1",
+            "input": "2"
+        },
+        {
+            "from": "mix1",
+            "output": "out",
+            "to": "vcf1",
+            "input": "in"
+        },
+        {
+            "from": "lfo1",
+            "output": "out",
+            "to": "vcf1",
+            "input": "cv"
+        },
+        {
+            "from": "vcf1",
+            "output": "out",
+            "to": "dly1",
+            "input": "in"
+        },
+        {
+            "from": "dly1",
+            "output": "out",
+            "to": "out1",
+            "input": "in"
+        }
+    ]
+}
