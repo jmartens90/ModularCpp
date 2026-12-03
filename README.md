@@ -31,11 +31,13 @@ Gebaseerd op de web-synth van [jmartens90/website](https://github.com/jmartens90
 - **MIDI-keyboard:** plug het in (ook terwijl de app draait); het eerste toestel wordt meteen gebruikt, bovenaan kies je een ander.
   Zet een *midi in*-module in het rack en patch `cv` → vco `v/oct` en `gate` → env `gate`.
   Geen keyboard? Speel met de toetsen **a w s e d f t g y h u j k** (a = middelste C).
-- **Patch opslaan / openen:** *opslaan…* en *openen…* bovenaan (bestanden `*.patch.json`, standaard in Documenten).
-  *nieuw* maakt het rack leeg. Een kapot of vreemd bestand geeft een melding; het rack blijft dan zoals het was.
+- **Patches:** tik bovenaan op *patches*. Daar sla je het rack op onder een naam (*mijn patches*) en laad je een
+  eigen patch of een van de **voorbeelden** die bij de app horen (melodie, speelbaar met PSoC/MIDI, toevalsmelodie,
+  wind, drone, melodie met bas). *nieuw* maakt het rack leeg. Eigen patches staan in de datamap van de app
+  (Windows: `%APPDATA%\ModularSynth\patches`); de voorbeelden zitten in de map `patches/` van de broncode.
 - **PSoC 6-controller** (map `firmware/psoc6-midi-controller`): plug het bord in met de USB-kabel van de KitProg.
   De app vindt de COM-poort zelf (bovenaan verschijnt in het groen `psoc: COM5` of zo) en leest de MIDI rechtstreeks,
-  zonder extra programma's. Patch ook hier een *midi in*-module zoals hierboven. Sluit programma's die de poort
+  zonder extra programma's. Laad het voorbeeld *Speelbaar (PSoC / MIDI)* of patch zelf een *midi in*-module zoals hierboven. Sluit programma's die de poort
   gebruiken (seriële monitor, Hairless MIDI) eerst af.
 - **Kabel verplaatsen:** sleep hem uit zijn ingang naar een andere ingang; laat je los in het niets, dan is hij weg.
 
@@ -236,8 +238,7 @@ classDiagram
         -AudioEngine* m_engine
         +playing bool
         +rack RackModel*
-        +savePatch(QUrl file) void
-        +loadPatch(QUrl file) void
+        +newPatch() void
         +startAudio() signal
         +stopAudio() signal
     }
@@ -271,6 +272,17 @@ classDiagram
     class PatchFile {
         +save(QJsonObject patch, path file)$ void
         +load(path file)$ QJsonObject
+    }
+    class PatchLibrary {
+        <<QObject>>
+        -path m_folder
+        -vector~Preset~ m_presets
+        +presets QVariantList
+        +userPatches QStringList
+        +loadPreset(int index) bool
+        +loadUserPatch(QString name) bool
+        +saveUserPatch(QString name) bool
+        +removeUserPatch(QString name) void
     }
     class PatchError {
         <<std::runtime_error>>
@@ -330,8 +342,10 @@ classDiagram
     MidiDevice ..> MidiIn : noten via signal/slot
     SynthController *-- MidiDevice
     PatchFile ..> PatchError : gooit
-    SynthController ..> PatchFile : opslaan/laden
-    RackModel ..> PatchFile : toJson/fromJson
+    SynthController *-- PatchLibrary
+    PatchLibrary ..> PatchFile : opslaan/laden
+    PatchLibrary --> RackModel : toJson/fromJson
+    RackModel ..> PatchError : gooit
     SerialMidiDevice *-- MidiParser
     SerialMidiDevice ..> MidiIn : noten via signal/slot
     SynthController *-- SerialMidiDevice
