@@ -3,6 +3,10 @@
 #include "synth/AudioEngine.h"
 #include "synth/MidiIn.h"
 
+#ifdef SYNTH_HAS_SERIALPORT
+#include "SerialMidiDevice.h"
+#endif
+
 namespace synth {
 
 namespace {
@@ -44,6 +48,17 @@ SynthController::SynthController(QObject *parent)
     connect(m_midi, &MidiDevice::noteOn, this, &SynthController::onNoteOn);
     connect(m_midi, &MidiDevice::noteOff, this, &SynthController::onNoteOff);
     connect(m_midi, &MidiDevice::controlChange, this, &SynthController::onControlChange);
+
+#ifdef SYNTH_HAS_SERIALPORT
+    // de PSoC 6-controller rechtstreeks via zijn COM-poort (zonder Hairless/loopMIDI);
+    // zelfde slots als het MIDI-keyboard, dus beide kunnen tegelijk spelen
+    m_serialMidi = new SerialMidiDevice(this);
+    connect(m_serialMidi, &SerialMidiDevice::noteOn, this, &SynthController::onNoteOn);
+    connect(m_serialMidi, &SerialMidiDevice::noteOff, this, &SynthController::onNoteOff);
+    connect(m_serialMidi, &SerialMidiDevice::controlChange, this, &SynthController::onControlChange);
+    connect(m_serialMidi, &SerialMidiDevice::portNameChanged, this, &SynthController::psocChanged);
+    connect(m_serialMidi, &SerialMidiDevice::errorChanged, this, &SynthController::psocChanged);
+#endif
 
     m_audioThread.setObjectName(QStringLiteral("audio"));
     m_audioThread.start(QThread::TimeCriticalPriority);
@@ -115,6 +130,24 @@ void SynthController::onNoteOff(int note)
 void SynthController::onControlChange(int controller, int value)
 {
     forEachMidiIn([=](MidiIn &m) { m.controlChange(static_cast<std::uint8_t>(controller), static_cast<std::uint8_t>(value)); });
+}
+
+QString SynthController::psocPort() const
+{
+#ifdef SYNTH_HAS_SERIALPORT
+    return m_serialMidi->portName();
+#else
+    return {};
+#endif
+}
+
+QString SynthController::psocError() const
+{
+#ifdef SYNTH_HAS_SERIALPORT
+    return m_serialMidi->error();
+#else
+    return {};
+#endif
 }
 
 void SynthController::keyboardNote(int note, bool pressed)
