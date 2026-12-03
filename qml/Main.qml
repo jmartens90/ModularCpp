@@ -3,7 +3,7 @@ import QtQuick.Controls
 import QtQuick.Layouts
 import ModularSynth
 
-// Testscherm voor stap 2: één vco naar de speakers. Het echte rack-scherm komt in stap 4.
+// Testscherm: een vaste demo-patch (sequencer speelt een melodie). Het echte rack-scherm komt later.
 ApplicationWindow {
     width: 1024
     height: 640
@@ -38,6 +38,13 @@ ApplicationWindow {
             color: "#e0452b"
         }
 
+        Label { text: "tempo: " + synth.bpm.toFixed(0) + " bpm" }
+        Slider {
+            Layout.fillWidth: true
+            value: synth.tempo
+            onMoved: synth.tempo = value
+        }
+
         Label { text: "tune: " + synth.frequency.toFixed(1) + " Hz" }
         Slider {
             Layout.fillWidth: true
@@ -50,6 +57,13 @@ ApplicationWindow {
             Layout.fillWidth: true
             value: synth.wave
             onMoved: synth.wave = value
+        }
+
+        Label { text: "filter" }
+        Slider {
+            Layout.fillWidth: true
+            value: synth.cutoff
+            onMoved: synth.cutoff = value
         }
 
         Label { text: "volume" }

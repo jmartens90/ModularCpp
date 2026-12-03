@@ -6,18 +6,17 @@
 #include <QObject>
 #include <QThread>
 #include <QtQml/qqmlregistration.h>
-#include <cmath>
 #include <memory>
 
 namespace synth {
 
 class AudioEngine;
-class Output;
-class Vco;
+class Param;
 
 // De brug tussen het QML-scherm en de synth. QML ziet enkel properties (playing, tune, ...)
 // en signalen; de C++-kant beheert het rack en de audio-thread.
-// Voorlopig een vaste patch: vco → out. In stap 4 komt het volledige rack-scherm.
+// Voorlopig een vaste demo-patch: klok → sequencer → vco → filter → vca (met envelope) → delay → out.
+// Het volledige rack-scherm met eigen patches komt later.
 //
 // Vereiste 51: 51. useful Qt class (self made)
 // "SynthController is een eigen QObject-klasse die met QML_ELEMENT rechtstreeks in QML
@@ -33,7 +32,10 @@ class SynthController : public QObject
     Q_PROPERTY(double tune READ tune WRITE setTune NOTIFY tuneChanged)
     Q_PROPERTY(double wave READ wave WRITE setWave NOTIFY waveChanged)
     Q_PROPERTY(double volume READ volume WRITE setVolume NOTIFY volumeChanged)
+    Q_PROPERTY(double cutoff READ cutoff WRITE setCutoff NOTIFY cutoffChanged)
+    Q_PROPERTY(double tempo READ tempo WRITE setTempo NOTIFY tempoChanged)
     Q_PROPERTY(double frequency READ frequency NOTIFY tuneChanged)
+    Q_PROPERTY(double bpm READ bpm NOTIFY tempoChanged)
     Q_PROPERTY(QString error READ error NOTIFY errorChanged)
 
 public:
@@ -44,12 +46,17 @@ public:
     double tune() const;
     double wave() const;
     double volume() const;
+    double cutoff() const;
+    double tempo() const;
     double frequency() const;
+    double bpm() const;
     const QString &error() const { return m_error; }
 
     void setTune(double value);
     void setWave(double value);
     void setVolume(double value);
+    void setCutoff(double value);
+    void setTempo(double value);
 
     Q_INVOKABLE void togglePlaying();
 
@@ -58,6 +65,8 @@ signals:
     void tuneChanged();
     void waveChanged();
     void volumeChanged();
+    void cutoffChanged();
+    void tempoChanged();
     void errorChanged();
 
     // naar de audio-thread (queued: wordt daar uitgevoerd)
@@ -72,11 +81,12 @@ private slots:
 private:
     void buildDemoPatch();
     void setError(const QString &message);
-    static bool same(double a, double b) { return std::abs(a - b) < 1e-6; }
+    // de knop 'paramId' van module 'moduleId' in de demo-patch
+    Param *knob(const QString &moduleId, const QString &paramId) const;
+    // zet een knop en geeft true als de waarde echt veranderde (dan moet er een signaal weg)
+    bool setKnob(const QString &moduleId, const QString &paramId, double value);
 
     std::unique_ptr<Rack> m_rack;
-    Vco *m_vco = nullptr;     // eigendom van het rack
-    Output *m_out = nullptr;  // eigendom van het rack
     QThread m_audioThread;
     AudioEngine *m_engine = nullptr; // leeft op m_audioThread, wordt daar opgeruimd (deleteLater)
     bool m_playing = false;
