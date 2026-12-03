@@ -9,6 +9,9 @@ find_package(Qt6 6.5 REQUIRED COMPONENTS Quick Multimedia)
 
 qt_standard_project_setup(REQUIRES 6.5)
 
+# MIDI-bibliotheek (meegeleverd in thirdparty/)
+add_subdirectory(thirdparty/rtmidi)
+
 # De synth-kern (modules, kabels, rack) als aparte bibliotheek, zodat de app en later de tests ze delen.
 add_library(synthcore STATIC
     src/synth/Param.h src/synth/Param.cpp
@@ -31,6 +34,7 @@ add_library(synthcore STATIC
     src/synth/RingBuffer.h
     src/synth/Delay.h src/synth/Delay.cpp
     src/synth/ModuleFactory.h src/synth/ModuleFactory.cpp
+    src/synth/MidiIn.h src/synth/MidiIn.cpp
     src/synth/AudioEngine.h src/synth/AudioEngine.cpp
 )
 target_include_directories(synthcore PUBLIC src)
@@ -47,6 +51,7 @@ qt_add_qml_module(appModularSynth
     SOURCES
         src/app/SynthController.h src/app/SynthController.cpp
         src/app/RackModel.h src/app/RackModel.cpp
+        src/app/MidiDevice.h src/app/MidiDevice.cpp
     QML_FILES
         qml/Main.qml
         qml/RackView.qml
@@ -57,7 +62,7 @@ qt_add_qml_module(appModularSynth
 )
 target_include_directories(appModularSynth PRIVATE src src/app)
 
-target_link_libraries(appModularSynth PRIVATE synthcore Qt6::Quick Qt6::Multimedia)
+target_link_libraries(appModularSynth PRIVATE synthcore rtmidi Qt6::Quick Qt6::Multimedia)
 
 set_target_properties(appModularSynth PROPERTIES
     WIN32_EXECUTABLE TRUE

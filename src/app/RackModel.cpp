@@ -29,6 +29,7 @@ const QHash<QString, PanelInfo> &panels()
         {"env", {"env", "#8b5cf6", 6}},
         {"seq", {"baby 8", "#e0452b", 14}},
         {"clock", {"clock", "#e0452b", 6}},
+        {"midi", {"midi in", "#8b5cf6", 6}},
         {"mix", {"mix", "#555555", 4}},
         {"sh", {"s&h", "#12a05a", 4}},
         {"dly", {"delay", "#2f6fd6", 6}},

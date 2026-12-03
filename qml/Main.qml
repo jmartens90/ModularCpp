@@ -23,10 +23,39 @@ ApplicationWindow {
             Label { text: "modular synth"; font.pixelSize: 20 }
             Item { Layout.fillWidth: true }
             Label {
+                text: synth.midi.ports.length === 0 ? "midi: geen toestel  ·  speel met a w s e d f t g y h u j k"
+                                                    : "midi:"
+                color: "#888888"
+            }
+            ComboBox {
+                visible: synth.midi.ports.length > 0
+                model: synth.midi.ports
+                currentIndex: synth.midi.currentPort
+                implicitWidth: 260
+                onActivated: (index) => synth.midi.openPort(index)
+            }
+            Label {
                 id: messageLabel
                 color: "#e0452b"
-                text: synth.error
+                text: synth.error !== "" ? synth.error : synth.midi.error
             }
+        }
+    }
+
+    // computertoetsenbord als klavier (handig zonder MIDI-keyboard): a = middelste C
+    readonly property var keyNotes: ({
+        "a": 60, "w": 61, "s": 62, "e": 63, "d": 64, "f": 65, "t": 66,
+        "g": 67, "y": 68, "h": 69, "u": 70, "j": 71, "k": 72
+    })
+    Item {
+        focus: true
+        Keys.onPressed: (event) => {
+            const note = window.keyNotes[event.text.toLowerCase()]
+            if (note !== undefined && !event.isAutoRepeat) { synth.keyboardNote(note, true); event.accepted = true }
+        }
+        Keys.onReleased: (event) => {
+            const note = window.keyNotes[event.text.toLowerCase()]
+            if (note !== undefined && !event.isAutoRepeat) { synth.keyboardNote(note, false); event.accepted = true }
         }
     }
 
@@ -43,7 +72,7 @@ ApplicationWindow {
     Timer {
         id: messageTimer
         interval: 2500
-        onTriggered: messageLabel.text = Qt.binding(() => synth.error)
+        onTriggered: messageLabel.text = Qt.binding(() => synth.error !== "" ? synth.error : synth.midi.error)
     }
 
     footer: ToolBar {

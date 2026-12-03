@@ -1,6 +1,7 @@
 #include "SynthController.h"
 
 #include "synth/AudioEngine.h"
+#include "synth/MidiIn.h"
 
 namespace synth {
 
@@ -36,6 +37,13 @@ SynthController::SynthController(QObject *parent)
     connect(m_engine, &AudioEngine::started, this, &SynthController::onAudioStarted);
     connect(m_engine, &AudioEngine::stopped, this, &SynthController::onAudioStopped);
     connect(m_engine, &AudioEngine::errorOccurred, this, &SynthController::onAudioError);
+
+    // MIDI: de signalen komen van de MIDI-thread en worden (queued) hier op de GUI-thread
+    // afgehandeld, waar het rack niet tegelijk verandert terwijl we de midi-modules zoeken
+    m_midi = new MidiDevice(this);
+    connect(m_midi, &MidiDevice::noteOn, this, &SynthController::onNoteOn);
+    connect(m_midi, &MidiDevice::noteOff, this, &SynthController::onNoteOff);
+    connect(m_midi, &MidiDevice::controlChange, this, &SynthController::onControlChange);
 
     m_audioThread.setObjectName(QStringLiteral("audio"));
     m_audioThread.start(QThread::TimeCriticalPriority);
@@ -79,6 +87,44 @@ void SynthController::buildDemoPatch()
     m_rack->module(env)->param("rel")->setValue(0.15f);
     m_rack->module(dly)->param("fb")->setValue(0.3f);
     m_rack->module(out)->param("vol")->setValue(0.4f);
+}
+
+// Vereiste 27: 27. useful proven (dynamic) polymorphism
+// "Het rack bewaart alle modules als Module-pointer. Een MIDI-noot is enkel voor de midi-
+// modules bedoeld, en enkel MidiIn heeft noteOn(). Met dynamic_cast vragen we tijdens het
+// draaien aan elke module of ze echt een MidiIn is: zo krijgt elke midi-module in het rack
+// de noot, hoeveel het er ook zijn, en blijven alle andere modules onaangeroerd."
+template <typename Action>
+void SynthController::forEachMidiIn(Action action)
+{
+    for (const auto &module : m_rack->modules())
+        if (auto *midiIn = dynamic_cast<MidiIn *>(module.get()))
+            action(*midiIn);
+}
+
+void SynthController::onNoteOn(int note, int velocity)
+{
+    forEachMidiIn([=](MidiIn &m) { m.noteOn(static_cast<std::uint8_t>(note), static_cast<std::uint8_t>(velocity)); });
+}
+
+void SynthController::onNoteOff(int note)
+{
+    forEachMidiIn([=](MidiIn &m) { m.noteOff(static_cast<std::uint8_t>(note)); });
+}
+
+void SynthController::onControlChange(int controller, int value)
+{
+    forEachMidiIn([=](MidiIn &m) { m.controlChange(static_cast<std::uint8_t>(controller), static_cast<std::uint8_t>(value)); });
+}
+
+void SynthController::keyboardNote(int note, bool pressed)
+{
+    if (note < 0 || note > 127)
+        return;
+    if (pressed)
+        onNoteOn(note, 100);
+    else
+        onNoteOff(note);
 }
 
 void SynthController::onAudioStarted()

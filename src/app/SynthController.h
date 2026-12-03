@@ -1,6 +1,7 @@
 #ifndef SYNTH_SYNTHCONTROLLER_H
 #define SYNTH_SYNTHCONTROLLER_H
 
+#include "MidiDevice.h"
 #include "RackModel.h"
 #include "synth/Rack.h"
 
@@ -12,6 +13,7 @@
 namespace synth {
 
 class AudioEngine;
+class MidiIn;
 
 // De brug tussen het QML-scherm en de synth. Bezit het rack en de audio-thread, en geeft het
 // rack via 'rack' (een RackModel) door aan het scherm.
@@ -29,6 +31,7 @@ class SynthController : public QObject
     Q_PROPERTY(bool playing READ isPlaying NOTIFY playingChanged)
     Q_PROPERTY(QString error READ error NOTIFY errorChanged)
     Q_PROPERTY(synth::RackModel *rack READ rackModel CONSTANT)
+    Q_PROPERTY(synth::MidiDevice *midi READ midiDevice CONSTANT)
 
 public:
     explicit SynthController(QObject *parent = nullptr);
@@ -37,6 +40,10 @@ public:
     bool isPlaying() const { return m_playing; }
     const QString &error() const { return m_error; }
     RackModel *rackModel() const { return m_rackModel; }
+    MidiDevice *midiDevice() const { return m_midi; }
+
+    // noten van het computertoetsenbord (of een klavier op het scherm), zoals een MIDI-keyboard
+    Q_INVOKABLE void keyboardNote(int note, bool pressed);
 
 signals:
     void playingChanged();
@@ -50,13 +57,19 @@ private slots:
     void onAudioStarted();
     void onAudioStopped();
     void onAudioError(const QString &message);
+    void onNoteOn(int note, int velocity);
+    void onNoteOff(int note);
+    void onControlChange(int controller, int value);
 
 private:
     void buildDemoPatch();
     void setError(const QString &message);
+    template <typename Action>
+    void forEachMidiIn(Action action);
 
     std::unique_ptr<Rack> m_rack;
     RackModel *m_rackModel = nullptr; // kind van dit object (Qt ruimt het op)
+    MidiDevice *m_midi = nullptr;     // kind van dit object
     QThread m_audioThread;
     AudioEngine *m_engine = nullptr; // leeft op m_audioThread, wordt daar opgeruimd (deleteLater)
     bool m_playing = false;

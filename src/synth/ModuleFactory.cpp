@@ -4,6 +4,7 @@
 #include "Delay.h"
 #include "Envelope.h"
 #include "Lfo.h"
+#include "MidiIn.h"
 #include "Mixer.h"
 #include "Noise.h"
 #include "Oscillator.h"
@@ -48,6 +49,7 @@ const std::vector<std::pair<QString, Maker>> &registry()
         {QStringLiteral("env"), maker<Envelope>()},
         {QStringLiteral("seq"), maker<Sequencer>()},
         {QStringLiteral("clock"), maker<Clock>()},
+        {QStringLiteral("midi"), maker<MidiIn>()},
         {QStringLiteral("mix"), maker<Mixer>()},
         {QStringLiteral("sh"), maker<SampleHold>()},
         {QStringLiteral("dly"), maker<Delay>()},
