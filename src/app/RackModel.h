@@ -4,6 +4,7 @@
 #include "synth/Rack.h"
 
 #include <QAbstractListModel>
+#include <QJsonObject>
 #include <QVariantList>
 #include <QtQml/qqmlregistration.h>
 
@@ -55,6 +56,8 @@ public:
     // op een vaste plaats (voor de demo-patch en later het laden van een patch)
     QString addModuleAt(const QString &type, int row, int position);
     Q_INVOKABLE void removeModule(const QString &id);
+    // alle modules en kabels weg: een leeg rack
+    Q_INVOKABLE void clear();
     Q_INVOKABLE bool moveModule(const QString &id, int row, int position);
     Q_INVOKABLE void setKnob(const QString &id, const QString &param, double value);
     // de volgorde mag ook omgekeerd zijn (ingang → uitgang): het model draait ze om
@@ -67,6 +70,11 @@ public:
     Q_INVOKABLE QString titleOf(const QString &type) const;
     Q_INVOKABLE QString colorOf(const QString &type) const;
     Q_INVOKABLE int widthOf(const QString &type) const;
+
+    // de hele patch (modules met plaats en knoppen, kabels) als JSON, en terug.
+    // fromJson vervangt het huidige rack; gooit PatchError als er geen modules-lijst in staat.
+    QJsonObject toJson() const;
+    void fromJson(const QJsonObject &patch);
 
 signals:
     void cablesChanged();
@@ -83,6 +91,8 @@ private:
     static constexpr int kRows = 2;
     static constexpr int kRowWidth = 84; // HP per rij, zoals een gewone Eurorack-kast
 
+    // maakt de module zonder het scherm te verwittigen (dat doen addModuleAt en fromJson)
+    QString createModule(const QString &type, int row, int position);
     bool fits(int row, int position, int width, const QString &ignoreId) const;
     QString nextId(const QString &type) const;
     int indexOf(const QString &id) const;

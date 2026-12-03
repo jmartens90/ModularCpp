@@ -1,8 +1,11 @@
 #include "RackModel.h"
 
+#include "PatchFile.h"
 #include "synth/ModuleFactory.h"
 
 #include <QHash>
+#include <QJsonArray>
+#include <QMap>
 #include <QVariantMap>
 
 namespace synth {
@@ -197,13 +200,97 @@ QString RackModel::addModuleAt(const QString &type, int row, int position)
     if (!ModuleFactory::exists(type) || !fits(row, position, widthOf(type), QString()))
         return QString();
 
-    const QString id = nextId(type);
     const int index = rowCount();
     beginInsertRows(QModelIndex(), index, index);
-    m_rack.addModule(ModuleFactory::create(type, id, m_rack.sampleRate(), m_rack.blockSize()));
-    m_placements.push_back({id, type, row, position});
+    const QString id = createModule(type, row, position);
     endInsertRows();
     return id;
+}
+
+QString RackModel::createModule(const QString &type, int row, int position)
+{
+    const QString id = nextId(type);
+    m_rack.addModule(ModuleFactory::create(type, id, m_rack.sampleRate(), m_rack.blockSize()));
+    m_placements.push_back({id, type, row, position});
+    return id;
+}
+
+void RackModel::clear()
+{
+    beginResetModel();
+    for (const Placement &p : m_placements)
+        m_rack.removeModule(m_rack.module(p.id)); // haalt ook de kabels weg
+    m_placements.clear();
+    endResetModel();
+    emit cablesChanged();
+}
+
+QJsonObject RackModel::toJson() const
+{
+    QJsonArray modules;
+    for (const Placement &p : m_placements) {
+        const Module *module = m_rack.module(p.id);
+        if (!module)
+            continue;
+        QJsonObject params;
+        for (const auto &param : module->params())
+            params.insert(param->id(), param->value()); // echte waarde, niet 0..1
+        modules.append(QJsonObject{
+            {"id", p.id}, {"type", p.type}, {"row", p.row}, {"position", p.position}, {"params", params},
+        });
+    }
+
+    QJsonArray cables;
+    for (const Cable &c : m_rack.cables())
+        cables.append(QJsonObject{
+            {"from", c.fromModule->id()}, {"output", c.from->id()},
+            {"to", c.toModule->id()}, {"input", c.to->id()},
+        });
+
+    return QJsonObject{{"modules", modules}, {"cables", cables}};
+}
+
+void RackModel::fromJson(const QJsonObject &patch)
+{
+    if (!patch.value(QStringLiteral("modules")).isArray())
+        throw PatchError("Er staan geen modules in deze patch.");
+
+    // één reset voor het hele rack: het scherm tekent alles in één keer opnieuw
+    beginResetModel();
+    for (const Placement &p : m_placements)
+        m_rack.removeModule(m_rack.module(p.id));
+    m_placements.clear();
+
+    // de ids in het bestand kunnen anders uitvallen dan de nieuwe (bv. met de hand aangepast)
+    QMap<QString, QString> newIds;
+    for (const QJsonValue &value : patch.value(QStringLiteral("modules")).toArray()) {
+        const QJsonObject saved = value.toObject();
+        const QString type = saved.value(QStringLiteral("type")).toString();
+        const int row = saved.value(QStringLiteral("row")).toInt(-1);
+        const int position = saved.value(QStringLiteral("position")).toInt(-1);
+        if (!ModuleFactory::exists(type) || !fits(row, position, widthOf(type), QString()))
+            continue; // onbekende soort of geen plaats meer: overslaan, de rest laden
+
+        const QString id = createModule(type, row, position);
+        newIds.insert(saved.value(QStringLiteral("id")).toString(), id);
+
+        Module *module = m_rack.module(id);
+        const QJsonObject params = saved.value(QStringLiteral("params")).toObject();
+        for (auto it = params.begin(); it != params.end(); ++it)
+            if (Param *param = module->param(it.key()))
+                param->setValue(static_cast<float>(it.value().toDouble(param->value()))); // setValue begrenst
+    }
+    endResetModel();
+
+    for (const QJsonValue &value : patch.value(QStringLiteral("cables")).toArray()) {
+        const QJsonObject cable = value.toObject();
+        Module *from = m_rack.module(newIds.value(cable.value(QStringLiteral("from")).toString()));
+        Module *to = m_rack.module(newIds.value(cable.value(QStringLiteral("to")).toString()));
+        if (from && to) // de rack controleert zelf of de jacks bestaan
+            m_rack.connect(from, cable.value(QStringLiteral("output")).toString(),
+                           to, cable.value(QStringLiteral("input")).toString());
+    }
+    emit cablesChanged();
 }
 
 void RackModel::removeModule(const QString &id)
