@@ -52,6 +52,7 @@ qt_add_qml_module(appModularSynth
         src/app/SynthController.h src/app/SynthController.cpp
         src/app/RackModel.h src/app/RackModel.cpp
         src/app/MidiDevice.h src/app/MidiDevice.cpp
+        src/app/PatchFile.h src/app/PatchFile.cpp
     QML_FILES
         qml/Main.qml
         qml/RackView.qml
