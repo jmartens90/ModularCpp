@@ -34,8 +34,18 @@ ApplicationWindow {
             Label { text: "modular synth"; font.pixelSize: 20 }
             ToolButton { text: "nieuw"; onClicked: synth.newPatch() }
             ToolButton { text: "patches"; onClicked: patchPanel.open() }
+            ToolButton {
+                text: synth.tutorial.active ? "tutorial stoppen" : "tutorial"
+                onClicked: synth.tutorial.active ? synth.tutorial.stop() : synth.tutorial.start()
+            }
+            ToolButton {
+                text: "klavier"
+                checkable: true
+                checked: piano.visible
+                onClicked: piano.visible = !piano.visible
+            }
             Label {
-                text: synth.patches.current
+                text: synth.tutorial.active ? "" : synth.patches.current
                 color: "#888888"
                 font.italic: true
             }
@@ -85,12 +95,28 @@ ApplicationWindow {
 
     RackView {
         id: rackView
-        anchors.fill: parent
+        anchors { left: parent.left; right: parent.right; top: parent.top; bottom: piano.visible ? piano.top : parent.bottom }
         anchors.margins: 8
         rack: synth.rack
+        highlights: synth.tutorial.highlights
         // het rack past in de hoogte van het scherm (handig op een tablet)
         u: Math.max(9, Math.min(18, height / (rack.rows * 25.3)))
         onMessage: (text) => { messageLabel.text = text; messageTimer.restart() }
+    }
+
+    // lespaneel van de tutorial, rechtsonder over het rack
+    TutorialPanel {
+        tutorial: synth.tutorial
+        anchors { right: parent.right; bottom: rackView.bottom; margins: 16 }
+        width: Math.min(400, parent.width - 32)
+    }
+
+    // klavier op het scherm (knop "klavier" bovenaan)
+    PianoKeys {
+        id: piano
+        synth: synth
+        visible: false
+        anchors { left: parent.left; right: parent.right; bottom: parent.bottom }
     }
 
     Timer {

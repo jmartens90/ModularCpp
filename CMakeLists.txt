@@ -58,6 +58,7 @@ qt_add_qml_module(appModularSynth
         src/app/MidiDevice.h src/app/MidiDevice.cpp
         src/app/PatchFile.h src/app/PatchFile.cpp
         src/app/PatchLibrary.h src/app/PatchLibrary.cpp
+        src/app/Tutorial.h src/app/Tutorial.cpp
     QML_FILES
         qml/Main.qml
         qml/RackView.qml
@@ -65,6 +66,8 @@ qt_add_qml_module(appModularSynth
         qml/Knob.qml
         qml/Jack.qml
         qml/PatchPanel.qml
+        qml/TutorialPanel.qml
+        qml/PianoKeys.qml
         qml/PanelLayout.js
 )
 target_include_directories(appModularSynth PRIVATE src src/app)
@@ -75,6 +78,13 @@ qt_add_resources(appModularSynth "presets"
     PREFIX "/patches"
     BASE patches
     FILES ${PRESET_PATCHES}
+)
+
+# De lessen van de tutorial (hoofdstukken, stappen en controles)
+qt_add_resources(appModularSynth "tutorial"
+    PREFIX "/tutorial"
+    BASE tutorial
+    FILES tutorial/lessons.json
 )
 
 target_link_libraries(appModularSynth PRIVATE synthcore rtmidi Qt6::Quick Qt6::Multimedia)
