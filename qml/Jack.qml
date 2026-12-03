@@ -9,6 +9,7 @@ Item {
     property bool input: true
     property real u: 15
     property var rackView   // de RackView die de kabels beheert
+    property bool highlighted: false
 
     width: 3 * u
     height: 3.2 * u
@@ -30,6 +31,25 @@ Item {
         color: "#222222"
         border.color: "#bbbbbb"
         border.width: Math.max(2, jack.u / 6)
+    }
+
+
+    // oplichten in de tutorial: een kloppende ring
+    Rectangle {
+        visible: jack.highlighted
+        anchors.centerIn: hole
+        width: hole.width + jack.u * 0.9
+        height: width
+        radius: width / 2
+        color: "transparent"
+        border.color: "#ffb400"
+        border.width: Math.max(3, jack.u / 4)
+        SequentialAnimation on opacity {
+            running: jack.highlighted
+            loops: Animation.Infinite
+            NumberAnimation { from: 1; to: 0.25; duration: 600; easing.type: Easing.InOutQuad }
+            NumberAnimation { from: 0.25; to: 1; duration: 600; easing.type: Easing.InOutQuad }
+        }
     }
 
     Text {

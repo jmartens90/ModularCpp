@@ -3,6 +3,7 @@
 
 #include "MidiDevice.h"
 #include "PatchLibrary.h"
+#include "Tutorial.h"
 #include "RackModel.h"
 #include "synth/Rack.h"
 
@@ -35,6 +36,7 @@ class SynthController : public QObject
     Q_PROPERTY(synth::RackModel *rack READ rackModel CONSTANT)
     Q_PROPERTY(synth::MidiDevice *midi READ midiDevice CONSTANT)
     Q_PROPERTY(synth::PatchLibrary *patches READ patchLibrary CONSTANT)
+    Q_PROPERTY(synth::Tutorial *tutorial READ tutorial CONSTANT)
     // de PSoC 6-controller op de COM-poort: poortnaam (leeg = niet gevonden) en foutmelding
     Q_PROPERTY(QString psocPort READ psocPort NOTIFY psocChanged)
     Q_PROPERTY(QString psocError READ psocError NOTIFY psocChanged)
@@ -48,6 +50,7 @@ public:
     RackModel *rackModel() const { return m_rackModel; }
     MidiDevice *midiDevice() const { return m_midi; }
     PatchLibrary *patchLibrary() const { return m_patches; }
+    Tutorial *tutorial() const { return m_tutorial; }
     QString psocPort() const;
     QString psocError() const;
 
@@ -84,6 +87,7 @@ private:
     RackModel *m_rackModel = nullptr; // kind van dit object (Qt ruimt het op)
     MidiDevice *m_midi = nullptr;     // kind van dit object
     PatchLibrary *m_patches = nullptr; // kind van dit object
+    Tutorial *m_tutorial = nullptr;    // kind van dit object
     SerialMidiDevice *m_serialMidi = nullptr; // kind; nullptr als Qt Serial Port ontbreekt
     QThread m_audioThread;
     AudioEngine *m_engine = nullptr; // leeft op m_audioThread, wordt daar opgeruimd (deleteLater)

@@ -6,6 +6,7 @@ Flickable {
     id: view
     property var rack          // RackModel
     property real u: 15        // pixels per HP
+    property var highlights: [] // "module.jack" of "module.knop" die oplichten (tutorial)
     readonly property real rowHeight: 25.3 * u
     property alias content: content
     signal message(string text)

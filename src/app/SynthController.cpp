@@ -28,6 +28,7 @@ SynthController::SynthController(QObject *parent)
         emit notice(text);
     });
     m_patches->loadPreset(0); // de app start met het eerste voorbeeld
+    m_tutorial = new Tutorial(*m_rackModel, this);
 
     // Vereiste 50: 50. useful usage of threads
     // "De audio draait op een eigen QThread. De geluidskaart vraagt elke paar milliseconden

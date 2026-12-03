@@ -1,0 +1,852 @@
+{
+  "chapters": [
+    {
+      "name": "oscillator",
+      "modules": [
+        {
+          "id": "osc",
+          "type": "vco",
+          "row": 0,
+          "position": 0,
+          "params": {
+            "tune": 0.4,
+            "wave": 0
+          }
+        },
+        {
+          "id": "lfo",
+          "type": "lfo",
+          "row": 0,
+          "position": 9,
+          "params": {
+            "tune": 0.3
+          }
+        },
+        {
+          "id": "out",
+          "type": "out",
+          "row": 0,
+          "position": 14,
+          "params": {
+            "vol": 0.4
+          }
+        }
+      ],
+      "cables": [],
+      "steps": [
+        {
+          "title": "Dit is een oscillator.",
+          "text": "Hij trilt: honderden keren per seconde dezelfde golf. Die trilling hoor je als een toon. Maar alleen als hij bij je speakers komt.",
+          "task": "vco out → out in",
+          "aha": "Alles wat je hoort, gaat langs out: die module stuurt het naar je speakers.",
+          "highlight": [
+            "osc.out",
+            "out.in"
+          ],
+          "done": [
+            "toOut",
+            "osc.out"
+          ]
+        },
+        {
+          "title": "Hoog of laag?",
+          "task": "draai aan tune",
+          "aha": "Sneller trillen = hogere toon. Het aantal trillingen per seconde heet hertz (Hz).",
+          "highlight": [
+            "osc.tune"
+          ],
+          "done": [
+            "changed",
+            "osc.tune",
+            0.1
+          ]
+        },
+        {
+          "title": "Zacht of scherp?",
+          "text": "Een golf heeft een vorm: sinus, driehoek, zaagtand of blok.",
+          "task": "draai aan wave",
+          "aha": "Sinus is zacht. Zaag en blok zijn scherp: ze hebben veel boventonen.",
+          "highlight": [
+            "osc.wave"
+          ],
+          "done": [
+            "changed",
+            "osc.wave",
+            0.25
+          ]
+        },
+        {
+          "title": "1 volt = 1 octaaf",
+          "text": "Een oscillator luistert naar spanning op v/oct. Elke volt erbij is een octaaf hoger. De lfo is een trage oscillator: zijn spanning gaat langzaam op en neer.",
+          "task": "lfo out → vco v/oct",
+          "aha": "De toon zweeft op en neer met de lfo. Spanning stuurt alles in een modulaire synth.",
+          "highlight": [
+            "lfo.out",
+            "osc.voct"
+          ],
+          "done": [
+            "cable",
+            "lfo.out",
+            "osc.voct"
+          ]
+        },
+        {
+          "title": "Sneller!",
+          "task": "draai de tune van de lfo open",
+          "aha": "Traag op en neer is vibrato. Heel snel wordt het een nieuwe klank: zo werkt FM.",
+          "highlight": [
+            "lfo.tune"
+          ],
+          "done": [
+            "above",
+            "lfo.tune",
+            0.7
+          ]
+        }
+      ]
+    },
+    {
+      "name": "eerste stem",
+      "modules": [
+        {
+          "id": "seq",
+          "type": "seq",
+          "row": 0,
+          "position": 0,
+          "params": {
+            "run": 0
+          }
+        },
+        {
+          "id": "osc",
+          "type": "vco",
+          "row": 0,
+          "position": 15,
+          "params": {
+            "wave": 0.67,
+            "tune": 0.3
+          }
+        },
+        {
+          "id": "env",
+          "type": "env",
+          "row": 0,
+          "position": 24,
+          "params": {}
+        },
+        {
+          "id": "vca",
+          "type": "vca",
+          "row": 0,
+          "position": 31,
+          "params": {}
+        },
+        {
+          "id": "out",
+          "type": "out",
+          "row": 0,
+          "position": 36,
+          "params": {
+            "vol": 0.4
+          }
+        }
+      ],
+      "cables": [
+        {
+          "from": "osc",
+          "output": "out",
+          "to": "out",
+          "input": "in"
+        }
+      ],
+      "steps": [
+        {
+          "title": "Het zoemt maar door. Een instrument moet ook zwijgen.",
+          "task": "zet de vca ertussen: vco out → vca in, vca out → out in",
+          "hints": [
+            "Een ingang neemt maar één kabel: tik op out in om de oude kabel eruit te halen."
+          ],
+          "highlight": [
+            "osc.out",
+            "vca.in",
+            "vca.out",
+            "out.in"
+          ],
+          "done": [
+            "all",
+            [
+              "cable",
+              "osc.out",
+              "vca.in"
+            ],
+            [
+              "toOut",
+              "vca.out"
+            ],
+            [
+              "not",
+              [
+                "toOut",
+                "osc.out"
+              ]
+            ]
+          ]
+        },
+        {
+          "title": "Stil. Toch zit alles goed?",
+          "task": "draai level open",
+          "hints": [
+            "De vca is een deur voor geluid.",
+            "Staat die deur open?",
+            "level is hoe ver de deur openstaat."
+          ],
+          "aha": "Level open: geluid. Dicht: stilte.",
+          "highlight": [
+            "vca.level"
+          ],
+          "setup": [
+            [
+              "knob",
+              "vca.level",
+              0
+            ]
+          ],
+          "puzzle": true,
+          "done": [
+            "above",
+            "vca.level",
+            0.3
+          ]
+        },
+        {
+          "title": "Nu moet de deur vanzelf open en dicht.",
+          "task": "env out → vca cv, en draai level weer dicht",
+          "highlight": [
+            "env.out",
+            "vca.cv",
+            "vca.level"
+          ],
+          "done": [
+            "all",
+            [
+              "cable",
+              "env.out",
+              "vca.cv"
+            ],
+            [
+              "below",
+              "vca.level",
+              0.08
+            ]
+          ]
+        },
+        {
+          "title": "De baby 8 loopt… maar stilte. Waarom?",
+          "task": "baby 8 gate → env gate",
+          "hints": [
+            "De env wacht op een seintje: nu!",
+            "Dat seintje heet gate. De baby 8 geeft er een bij elke stap."
+          ],
+          "aha": "Gate zegt: nu! De env (envelope) opent de vca even en sluit hem weer.",
+          "highlight": [
+            "seq.gate",
+            "env.gate"
+          ],
+          "setup": [
+            [
+              "knob",
+              "seq.run",
+              1
+            ]
+          ],
+          "puzzle": true,
+          "done": [
+            "cable",
+            "seq.gate",
+            "env.gate"
+          ]
+        },
+        {
+          "title": "Kort of lang?",
+          "task": "draai aan att en rel",
+          "aha": "Attack: hoe snel de deur opengaat. Release: hoe traag hij weer dichtgaat.",
+          "highlight": [
+            "env.att",
+            "env.rel"
+          ],
+          "done": [
+            "any",
+            [
+              "changed",
+              "env.att",
+              0.05
+            ],
+            [
+              "changed",
+              "env.rel",
+              0.08
+            ]
+          ]
+        },
+        {
+          "title": "Altijd dezelfde noot…",
+          "task": "baby 8 cv → vco v/oct, en draai aan een paar stappen",
+          "aha": "Je eerste stem: oscillator → vca → out, met een envelope en een sequencer. 🎉",
+          "highlight": [
+            "seq.cv",
+            "osc.voct",
+            "seq.s0",
+            "seq.s1",
+            "seq.s2",
+            "seq.s3"
+          ],
+          "done": [
+            "all",
+            [
+              "cable",
+              "seq.cv",
+              "osc.voct"
+            ],
+            [
+              "changedCount",
+              [
+                "seq.s0",
+                "seq.s1",
+                "seq.s2",
+                "seq.s3",
+                "seq.s4",
+                "seq.s5",
+                "seq.s6",
+                "seq.s7"
+              ],
+              2,
+              0.08
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "name": "filter",
+      "modules": [
+        {
+          "id": "seq",
+          "type": "seq",
+          "row": 0,
+          "position": 0,
+          "params": {
+            "run": 1
+          }
+        },
+        {
+          "id": "osc",
+          "type": "vco",
+          "row": 0,
+          "position": 15,
+          "params": {
+            "wave": 0.67,
+            "tune": 0.3
+          }
+        },
+        {
+          "id": "filt",
+          "type": "vcf",
+          "row": 0,
+          "position": 24,
+          "params": {}
+        },
+        {
+          "id": "env",
+          "type": "env",
+          "row": 0,
+          "position": 33,
+          "params": {}
+        },
+        {
+          "id": "vca",
+          "type": "vca",
+          "row": 0,
+          "position": 40,
+          "params": {}
+        },
+        {
+          "id": "lfo",
+          "type": "lfo",
+          "row": 0,
+          "position": 45,
+          "params": {
+            "tune": 0.2
+          }
+        },
+        {
+          "id": "out",
+          "type": "out",
+          "row": 0,
+          "position": 50,
+          "params": {
+            "vol": 0.4
+          }
+        }
+      ],
+      "cables": [
+        {
+          "from": "seq",
+          "output": "cv",
+          "to": "osc",
+          "input": "voct"
+        },
+        {
+          "from": "seq",
+          "output": "gate",
+          "to": "env",
+          "input": "gate"
+        },
+        {
+          "from": "osc",
+          "output": "out",
+          "to": "vca",
+          "input": "in"
+        },
+        {
+          "from": "env",
+          "output": "out",
+          "to": "vca",
+          "input": "cv"
+        },
+        {
+          "from": "vca",
+          "output": "out",
+          "to": "out",
+          "input": "in"
+        }
+      ],
+      "steps": [
+        {
+          "title": "Nu wat cooler: een filter.",
+          "task": "vco out → vcf in, vcf out → vca in",
+          "hints": [
+            "Tik op vca in om de kabel eruit te halen, en leg hem opnieuw via de vcf."
+          ],
+          "highlight": [
+            "osc.out",
+            "filt.in",
+            "filt.out",
+            "vca.in"
+          ],
+          "done": [
+            "all",
+            [
+              "cable",
+              "osc.out",
+              "filt.in"
+            ],
+            [
+              "cable",
+              "filt.out",
+              "vca.in"
+            ]
+          ]
+        },
+        {
+          "title": "Dof… bijna niets meer. Waarom?",
+          "task": "draai cutoff open",
+          "hints": [
+            "Het filter laat enkel de lage tonen door.",
+            "Tot waar? Dat kiest één knop.",
+            "cutoff staat helemaal dicht."
+          ],
+          "aha": "Cutoff dicht: dof. Open: helder. Een filter haalt boventonen weg.",
+          "highlight": [
+            "filt.cutoff"
+          ],
+          "setup": [
+            [
+              "knob",
+              "filt.cutoff",
+              0.02
+            ]
+          ],
+          "puzzle": true,
+          "done": [
+            "above",
+            "filt.cutoff",
+            0.5
+          ]
+        },
+        {
+          "title": "Laat hem fluiten.",
+          "task": "res hoog, en zwiep aan cutoff",
+          "aha": "Resonantie zet de toon rond de cutoff in de verf. Hoog: het filter begint zelf te fluiten.",
+          "highlight": [
+            "filt.res",
+            "filt.cutoff"
+          ],
+          "done": [
+            "all",
+            [
+              "above",
+              "filt.res",
+              0.75
+            ],
+            [
+              "changed",
+              "filt.cutoff",
+              0.15
+            ]
+          ]
+        },
+        {
+          "title": "Wie draait er aan de knop?",
+          "task": "lfo out → vcf cv",
+          "aha": "De lfo is een trage golf: een hand die de cutoff voor jou draait.",
+          "highlight": [
+            "lfo.out",
+            "filt.cv",
+            "lfo.tune"
+          ],
+          "done": [
+            "cable",
+            "lfo.out",
+            "filt.cv"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "extra",
+      "modules": [
+        {
+          "id": "clock",
+          "type": "clock",
+          "row": 0,
+          "position": 0,
+          "params": {
+            "bpm": 0.35
+          }
+        },
+        {
+          "id": "seq",
+          "type": "seq",
+          "row": 0,
+          "position": 7,
+          "params": {
+            "run": 1
+          }
+        },
+        {
+          "id": "osc",
+          "type": "vco",
+          "row": 0,
+          "position": 22,
+          "params": {
+            "wave": 0.67,
+            "tune": 0.3
+          }
+        },
+        {
+          "id": "filt",
+          "type": "vcf",
+          "row": 0,
+          "position": 31,
+          "params": {
+            "res": 0.55
+          }
+        },
+        {
+          "id": "env",
+          "type": "env",
+          "row": 0,
+          "position": 40,
+          "params": {}
+        },
+        {
+          "id": "vca",
+          "type": "vca",
+          "row": 0,
+          "position": 47,
+          "params": {}
+        },
+        {
+          "id": "noise",
+          "type": "noise",
+          "row": 0,
+          "position": 52,
+          "params": {
+            "level": 0.7
+          }
+        },
+        {
+          "id": "sh",
+          "type": "sh",
+          "row": 0,
+          "position": 57,
+          "params": {}
+        },
+        {
+          "id": "dly",
+          "type": "dly",
+          "row": 0,
+          "position": 62,
+          "params": {}
+        },
+        {
+          "id": "out",
+          "type": "out",
+          "row": 0,
+          "position": 69,
+          "params": {
+            "vol": 0.4
+          }
+        }
+      ],
+      "cables": [
+        {
+          "from": "seq",
+          "output": "cv",
+          "to": "osc",
+          "input": "voct"
+        },
+        {
+          "from": "seq",
+          "output": "gate",
+          "to": "env",
+          "input": "gate"
+        },
+        {
+          "from": "osc",
+          "output": "out",
+          "to": "filt",
+          "input": "in"
+        },
+        {
+          "from": "filt",
+          "output": "out",
+          "to": "vca",
+          "input": "in"
+        },
+        {
+          "from": "env",
+          "output": "out",
+          "to": "vca",
+          "input": "cv"
+        },
+        {
+          "from": "vca",
+          "output": "out",
+          "to": "out",
+          "input": "in"
+        }
+      ],
+      "steps": [
+        {
+          "title": "Strak in de maat.",
+          "text": "Een klok geeft tikken op vaste afstand. Meerdere modules op dezelfde klok lopen samen.",
+          "task": "clock e → baby 8 clk",
+          "aha": "Nu bepaalt bpm het tempo. q, e en s zijn kwarten, achtsten en zestienden.",
+          "highlight": [
+            "clock.e",
+            "seq.clk",
+            "clock.bpm"
+          ],
+          "done": [
+            "cable",
+            "clock.e",
+            "seq.clk"
+          ]
+        },
+        {
+          "title": "Echo…",
+          "task": "vca out → delay in, delay out → out in",
+          "hints": [
+            "Tik op out in om de oude kabel eruit te halen."
+          ],
+          "aha": "Feedback (fb) bepaalt hoe lang de echo blijft terugkomen.",
+          "highlight": [
+            "vca.out",
+            "dly.in",
+            "dly.out",
+            "out.in",
+            "dly.fb"
+          ],
+          "done": [
+            "all",
+            [
+              "cable",
+              "vca.out",
+              "dly.in"
+            ],
+            [
+              "toOut",
+              "dly.out"
+            ]
+          ]
+        },
+        {
+          "title": "Toeval.",
+          "text": "Ruis is pure willekeur. Sample & hold neemt er op elke tik één waarde uit en houdt die vast.",
+          "task": "ruis out → s&h in, s&h out → vcf cv",
+          "aha": "Elke tik een nieuwe, toevallige filterstand.",
+          "highlight": [
+            "noise.out",
+            "sh.in",
+            "sh.out",
+            "filt.cv",
+            "sh.rate"
+          ],
+          "done": [
+            "all",
+            [
+              "cable",
+              "noise.out",
+              "sh.in"
+            ],
+            [
+              "cable",
+              "sh.out",
+              "filt.cv"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "name": "zelf spelen",
+      "modules": [
+        {
+          "id": "midi",
+          "type": "midi",
+          "row": 0,
+          "position": 0,
+          "params": {}
+        },
+        {
+          "id": "osc",
+          "type": "vco",
+          "row": 0,
+          "position": 7,
+          "params": {
+            "wave": 0.67,
+            "tune": 0.558
+          }
+        },
+        {
+          "id": "env",
+          "type": "env",
+          "row": 0,
+          "position": 16,
+          "params": {}
+        },
+        {
+          "id": "filt",
+          "type": "vcf",
+          "row": 0,
+          "position": 23,
+          "params": {
+            "cutoff": 0.45,
+            "res": 0.4
+          }
+        },
+        {
+          "id": "vca",
+          "type": "vca",
+          "row": 0,
+          "position": 32,
+          "params": {}
+        },
+        {
+          "id": "out",
+          "type": "out",
+          "row": 0,
+          "position": 37,
+          "params": {
+            "vol": 0.4
+          }
+        }
+      ],
+      "cables": [
+        {
+          "from": "osc",
+          "output": "out",
+          "to": "filt",
+          "input": "in"
+        },
+        {
+          "from": "filt",
+          "output": "out",
+          "to": "vca",
+          "input": "in"
+        },
+        {
+          "from": "env",
+          "output": "out",
+          "to": "vca",
+          "input": "cv"
+        },
+        {
+          "from": "vca",
+          "output": "out",
+          "to": "out",
+          "input": "in"
+        }
+      ],
+      "steps": [
+        {
+          "title": "Nu speel jij.",
+          "text": "De midi in-module zet noten om in spanning: cv voor de toonhoogte, gate zolang je een toets indrukt.",
+          "task": "midi in cv → vco v/oct, midi in gate → env gate",
+          "aha": "Speel met het klavier op het scherm, de toetsen a w s e d f t g y h u j k, een MIDI-keyboard of de PSoC.",
+          "highlight": [
+            "midi.cv",
+            "osc.voct",
+            "midi.gate",
+            "env.gate"
+          ],
+          "done": [
+            "all",
+            [
+              "cable",
+              "midi.cv",
+              "osc.voct"
+            ],
+            [
+              "cable",
+              "midi.gate",
+              "env.gate"
+            ]
+          ]
+        },
+        {
+          "title": "Met de slider.",
+          "text": "mod is het modulatiewiel van een keyboard (CC1). Op de PSoC is dat de CapSense-slider.",
+          "task": "midi in mod → vcf cv",
+          "aha": "Je hand stuurt nu het filter.",
+          "highlight": [
+            "midi.mod",
+            "filt.cv"
+          ],
+          "done": [
+            "cable",
+            "midi.mod",
+            "filt.cv"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "diploma",
+      "modules": [],
+      "cables": [],
+      "steps": [
+        {
+          "title": "Diploma! 🎓",
+          "text": "Je kent nu alle modules. Bouw je eigen patch, en sla hem op onder patches. Bij voorbeelden vind je er nog meer.",
+          "task": "klik op klaar: je eigen rack komt terug",
+          "last": true,
+          "done": [
+            "always"
+          ]
+        }
+      ]
+    }
+  ]
+}

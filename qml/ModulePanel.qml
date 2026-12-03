@@ -93,6 +93,7 @@ Rectangle {
             label: modelData.id
             toggle: modelData.toggle
             color: panel.panelColor
+            highlighted: panel.rackView.highlights.indexOf(panel.moduleId + "." + modelData.id) >= 0
             onMoved: (v) => panel.rack.setKnob(panel.moduleId, modelData.id, v)
         }
     }
@@ -111,6 +112,7 @@ Rectangle {
             port: modelData
             input: index < panel.inputs.length
             rackView: panel.rackView
+            highlighted: panel.rackView.highlights.indexOf(panel.moduleId + "." + modelData) >= 0
         }
     }
 }

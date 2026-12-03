@@ -8,6 +8,7 @@ Item {
     property color color: "#111111"
     property real u: 15
     property bool toggle: false // aan/uit-knop in plaats van draaiknop
+    property bool highlighted: false
     signal moved(real newValue)
 
     function turnTo(v) {
@@ -62,6 +63,25 @@ Item {
                 origin.y: pointer.height
                 angle: -135 + 270 * knob.value
             }
+        }
+    }
+
+
+    // oplichten in de tutorial: een kloppende ring
+    Rectangle {
+        visible: knob.highlighted
+        anchors.centerIn: knob.toggle ? button : dial
+        width: dial.width + knob.u * 0.9
+        height: width
+        radius: width / 2
+        color: "transparent"
+        border.color: "#ffb400"
+        border.width: Math.max(3, knob.u / 4)
+        SequentialAnimation on opacity {
+            running: knob.highlighted
+            loops: Animation.Infinite
+            NumberAnimation { from: 1; to: 0.25; duration: 600; easing.type: Easing.InOutQuad }
+            NumberAnimation { from: 0.25; to: 1; duration: 600; easing.type: Easing.InOutQuad }
         }
     }
 
