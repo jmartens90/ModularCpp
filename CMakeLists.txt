@@ -49,7 +49,11 @@ qt_add_qml_module(appModularSynth
         src/app/RackModel.h src/app/RackModel.cpp
     QML_FILES
         qml/Main.qml
-
+        qml/RackView.qml
+        qml/ModulePanel.qml
+        qml/Knob.qml
+        qml/Jack.qml
+        qml/PanelLayout.js
 )
 target_include_directories(appModularSynth PRIVATE src src/app)
 
