@@ -9,6 +9,24 @@ find_package(Qt6 6.5 REQUIRED COMPONENTS Quick Multimedia)
 
 qt_standard_project_setup(REQUIRES 6.5)
 
+# De synth-kern (modules, kabels, rack) als aparte bibliotheek, zodat de app en later de tests ze delen.
+add_library(synthcore STATIC
+    src/synth/Param.h src/synth/Param.cpp
+    src/synth/Port.h src/synth/Port.cpp
+    src/synth/Module.h src/synth/Module.cpp
+    src/synth/Oscillator.h src/synth/Oscillator.cpp
+    src/synth/Vco.h src/synth/Vco.cpp
+    src/synth/Lfo.h src/synth/Lfo.cpp
+    src/synth/Vcf.h src/synth/Vcf.cpp
+    src/synth/Vca.h src/synth/Vca.cpp
+    src/synth/Envelope.h src/synth/Envelope.cpp
+    src/synth/Output.h src/synth/Output.cpp
+    src/synth/Cable.h
+    src/synth/Rack.h src/synth/Rack.cpp
+)
+target_include_directories(synthcore PUBLIC src)
+target_link_libraries(synthcore PUBLIC Qt6::Core)
+
 # Het uitvoerbare bestand heet appModularSynth zodat het niet botst met de QML-map ModularSynth.
 qt_add_executable(appModularSynth
     src/main.cpp
@@ -21,7 +39,7 @@ qt_add_qml_module(appModularSynth
         qml/Main.qml
 )
 
-target_link_libraries(appModularSynth PRIVATE Qt6::Quick Qt6::Multimedia)
+target_link_libraries(appModularSynth PRIVATE synthcore Qt6::Quick Qt6::Multimedia)
 
 set_target_properties(appModularSynth PROPERTIES
     WIN32_EXECUTABLE TRUE

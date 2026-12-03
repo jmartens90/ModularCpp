@@ -11,6 +11,7 @@ Gebaseerd op de web-synth van [jmartens90/website](https://github.com/jmartens90
 | Stap | Inhoud | Klaar |
 |---|---|---|
 | 1 | Project, build-handleiding, UML | ✔ |
+| 3a | OOP-kern: Module, Rack, kabels, basismodules (vereisten 1–10) | ✔ |
 | 2 | Audiomotor: één oscillator naar de speaker | |
 | 3 | Moduleraamwerk + basismodules | |
 | 4 | Rack-scherm: modules, knoppen, kabels | |
@@ -53,7 +54,190 @@ cmake --build build
 
 Android (stap 8) en MIDI (stap 5) krijgen hier later hun eigen uitleg.
 
-## Ontwerp
+## UML-diagram
 
-Het UML-klassendiagram van het hele geplande project staat in [docs/uml.puml](docs/uml.puml)
-(PlantUML; bekijk het op <https://www.plantuml.com/plantuml> of met de PlantUML-plugin in Qt Creator/VS Code).
+Vereiste 1: 1. UML diagram of the entire planned project
+
+Klassen met "gepland" komen in een volgende stap; de andere bestaan al (zie de stappen hierboven). Alles zit in de namespace `synth`.
+
+```mermaid
+classDiagram
+    direction TB
+
+    class Module {
+        <<abstract>>
+        -QString m_id
+        -float m_sampleRate
+        -int m_blockSize
+        -vector~Port~ m_inputs
+        -vector~Port~ m_outputs
+        -vector~Param~ m_params
+        +process(int frames)* void
+        +typeName()* QString
+        +reset() void
+        +input(QString id) Port*
+        +output(QString id) Port*
+        +param(QString id) Param*
+        #addInput(QString id) Port*
+        #addOutput(QString id) Port*
+        #addParam(QString id, float min, float max, float def) Param*
+    }
+    class Param {
+        -QString m_id
+        -float m_min
+        -float m_max
+        -float m_default
+        -float m_value
+        +value() float
+        +setValue(float v) void
+        +reset() void
+    }
+    class Port {
+        -QString m_id
+        -Direction m_direction
+        -vector~float~ m_buffer
+        -bool m_connected
+        +data() float*
+        +clear() void
+        +add(Port source) void
+    }
+    class Cable {
+        +Module* fromModule
+        +Port* from
+        +Module* toModule
+        +Port* to
+    }
+    class Rack {
+        -vector~Module~ m_modules
+        -vector~Cable~ m_cables
+        -vector~Output~ m_outputs
+        +addModule(unique_ptr~Module~ m) Module*
+        +removeModule(Module* m) void
+        +connect(Module* from, QString out, Module* to, QString in) bool
+        +disconnect(Module* to, QString in) void
+        +process(float* out, int frames) void
+        +reset() void
+    }
+    class Oscillator {
+        -float m_phase
+        +process(int frames) void
+        +typeName() QString
+        +reset() void
+        +baseFrequency() float
+        #shape(float phase) float
+    }
+    class Vco {
+        -Param* m_wave
+        #shape(float phase) float
+    }
+    class Lfo {
+        #shape(float phase) float
+    }
+    class Vcf {
+        -float m_low
+        -float m_band
+        +process(int frames) void
+        +reset() void
+    }
+    class Vca {
+        +process(int frames) void
+    }
+    class Envelope {
+        -float m_level
+        +process(int frames) void
+        +reset() void
+    }
+    class Output {
+        -vector~float~ m_signal
+        +process(int frames) void
+        +signal() vector~float~
+    }
+
+    class Sequencer { gepland }
+    class Clock { gepland }
+    class Noise { gepland }
+    class Mixer { gepland }
+    class Delay { gepland }
+    class MidiIn {
+        gepland
+        +onNoteOn(int note, int velocity) void
+        +onNoteOff(int note) void
+    }
+    class ModuleFactory {
+        gepland
+        +create(QString type)$ unique_ptr~Module~
+    }
+    class AudioEngine {
+        <<QIODevice>>
+        gepland
+        -Rack& m_rack
+        -unique_ptr~QAudioSink~ m_sink
+        +start() void
+        +stop() void
+        #readData(char* data, qint64 len) qint64
+    }
+    class MidiDevice {
+        <<QObject>>
+        gepland
+        -unique_ptr~RtMidiIn~ m_input
+        +openPort(unsigned int index) void
+        +noteOn(int note, int velocity) signal
+        +noteOff(int note) signal
+    }
+    class PatchFile {
+        gepland
+        +save(Rack rack, QString path)$ void
+        +load(Rack rack, QString path)$ void
+    }
+    class RackModel {
+        <<QAbstractListModel>>
+        gepland
+    }
+    class Tutorial {
+        <<QObject>>
+        gepland
+        -vector~Chapter~ m_chapters
+        -int m_step
+        +next() void
+        +stepChanged() signal
+    }
+    class Chapter { gepland }
+    class Step { gepland }
+
+    Module <|-- Oscillator
+    Oscillator <|-- Vco
+    Oscillator <|-- Lfo
+    Module <|-- Vcf
+    Module <|-- Vca
+    Module <|-- Envelope
+    Module <|-- Output
+    Module <|-- Sequencer
+    Module <|-- Clock
+    Module <|-- Noise
+    Module <|-- Mixer
+    Module <|-- Delay
+    Module <|-- MidiIn
+
+    Module *-- "0..*" Port
+    Module *-- "0..*" Param
+    Rack *-- "0..*" Module
+    Rack *-- "0..*" Cable
+    Cable --> "2" Port
+    ModuleFactory ..> Module : maakt
+    AudioEngine --> Rack : rekent uit
+    MidiDevice ..> MidiIn : noten via signal/slot
+    PatchFile ..> Rack : opslaan/laden
+    RackModel --> Rack : toont in QML
+    Tutorial *-- "1..*" Chapter
+    Chapter *-- "1..*" Step
+    Tutorial --> Rack : controleert kabels
+```
+
+### Waar zit wat in de code
+| Vereiste | Bestand |
+|---|---|
+| 2 abstraction, 6 composition, 8 abstract base class, 9 virtual function | `src/synth/Module.h` |
+| 3 encapsulation | `src/synth/Param.h` |
+| 4 inheritance | `src/synth/Vco.h` |
+| 5 polymorphism | `src/synth/Rack.cpp` |
+| 7 base class | `src/synth/Oscillator.h` |
