@@ -14,8 +14,9 @@ Alles is in te stellen in [`source/config.h`](source/config.h) (pinnen, bereik, 
 
 ## Hardware
 
-- Bord: **CY8CPROTO-062-4343W** (CapSense-knoppen, slider en user button zitten erop).
-- LDR als spanningsdeler op **P10_0**:
+- Bord: **CY8CKIT-062-WIFI-BT** (PSoC 6 Wi-Fi BT pioneer kit). CapSense-knoppen BTN0/BTN1, de slider en
+  user button SW2 zitten erop. Werkt ook op de CY8CPROTO-062-4343W, CY8CKIT-062-BLE en CY8CKIT-062S2-43012.
+- LDR als spanningsdeler op **P10_0** (Arduino-header **A0**):
 
 ```
 3V3 ── LDR ──┬── P10_0
@@ -30,7 +31,10 @@ Zet je hand boven de LDR voor de laagste noot. Klopt het bereik niet in jouw lok
 
 ## Bouwen met ModusToolbox
 
-1. Open de **Project Creator** van ModusToolbox, kies het bord **CY8CPROTO-062-4343W** en als voorbeeld
+0. **Eén keer:** dit bord wordt geleverd met KitProg2, ModusToolbox heeft KitProg3 nodig. Upgrade met de
+   [Firmware Loader](https://github.com/Infineon/Firmware-loader) (`fw-loader --update-kp3`). Anders krijg je
+   "unable to find CMSIS-DAP device" of "KitProg firmware is out of date".
+1. Open de **Project Creator** van ModusToolbox, kies het bord **CY8CKIT-062-WIFI-BT** en als voorbeeld
    **CAPSENSE Buttons and Slider** (dat brengt de CapSense-instellingen en bibliotheken mee).
 2. Vervang de map `source/` van dat project door de map `source/` van hier.
 3. Bouw en flash: in Eclipse/VS Code **Program (KitProg3_MiniProg4)**, of in een terminal `make program`.

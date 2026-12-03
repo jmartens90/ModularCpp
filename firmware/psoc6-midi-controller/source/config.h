@@ -20,6 +20,7 @@
 
 /* ---------- LDR (lichtgevoelige weerstand) ----------
  * Schakeling: 3V3 — LDR — LDR_PIN — 10 kΩ — GND. Meer licht = hogere spanning = hogere noot.
+ * P10_0 = A0 op de Arduino-header van de CY8CKIT-062-WIFI-BT.
  */
 #define LDR_PIN             P10_0
 #define LDR_SMOOTHING       8u            /* hoe hoger, hoe rustiger (en trager) de toonhoogte */

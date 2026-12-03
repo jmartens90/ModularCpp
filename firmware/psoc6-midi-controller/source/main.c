@@ -7,7 +7,7 @@
  *  - user button (SW2)  → volgende toonladder: majeur, mineur, pentatonisch, mineur pentatonisch,
  *                         blues, dorisch, chromatisch. De LED knippert zoveel keer als het nummer.
  *
- * Gebouwd voor de CY8CPROTO-062-4343W met ModusToolbox (zie ../README.md).
+ * Gebouwd voor de CY8CKIT-062-WIFI-BT met ModusToolbox (zie ../README.md).
  */
 #include "cybsp.h"
 #include "cyhal.h"
