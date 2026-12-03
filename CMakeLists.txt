@@ -28,6 +28,8 @@ add_library(synthcore STATIC
     src/synth/SampleHold.h src/synth/SampleHold.cpp
     src/synth/Clock.h src/synth/Clock.cpp
     src/synth/Sequencer.h src/synth/Sequencer.cpp
+    src/synth/RingBuffer.h
+    src/synth/Delay.h src/synth/Delay.cpp
     src/synth/AudioEngine.h src/synth/AudioEngine.cpp
 )
 target_include_directories(synthcore PUBLIC src)
