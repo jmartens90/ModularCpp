@@ -15,7 +15,7 @@ Param::Param(const QString &id, float minimum, float maximum, float defaultValue
 
 void Param::setValue(float value)
 {
-    m_value = std::clamp(value, m_min, m_max);
+    m_value.store(std::clamp(value, m_min, m_max), std::memory_order_relaxed);
 }
 
 } // namespace synth

@@ -13,6 +13,7 @@ Rack::Rack(float sampleRate, int blockSize)
 
 Module *Rack::addModule(std::unique_ptr<Module> module)
 {
+    std::lock_guard<std::mutex> lock(m_mutex);
     if (!module)
         return nullptr;
     Module *raw = module.get();
@@ -24,6 +25,7 @@ Module *Rack::addModule(std::unique_ptr<Module> module)
 
 void Rack::removeModule(Module *module)
 {
+    std::lock_guard<std::mutex> lock(m_mutex);
     // eerst alle kabels van en naar deze module weg, anders wijzen ze naar een verdwenen module
     m_cables.erase(std::remove_if(m_cables.begin(), m_cables.end(),
                                   [module](const Cable &c) { return c.fromModule == module || c.toModule == module; }),
@@ -37,6 +39,7 @@ void Rack::removeModule(Module *module)
 
 Module *Rack::module(const QString &id) const
 {
+    std::lock_guard<std::mutex> lock(m_mutex);
     for (const auto &m : m_modules)
         if (m->id() == id)
             return m.get();
@@ -45,6 +48,7 @@ Module *Rack::module(const QString &id) const
 
 bool Rack::connect(Module *from, const QString &outputId, Module *to, const QString &inputId)
 {
+    std::lock_guard<std::mutex> lock(m_mutex);
     if (!from || !to)
         return false;
     Port *out = from->output(outputId);
@@ -58,6 +62,7 @@ bool Rack::connect(Module *from, const QString &outputId, Module *to, const QStr
 
 void Rack::disconnect(Module *to, const QString &inputId)
 {
+    std::lock_guard<std::mutex> lock(m_mutex);
     Port *in = to ? to->input(inputId) : nullptr;
     m_cables.erase(std::remove_if(m_cables.begin(), m_cables.end(),
                                   [in](const Cable &c) { return c.to == in; }),
@@ -67,6 +72,7 @@ void Rack::disconnect(Module *to, const QString &inputId)
 
 void Rack::process(float *out, int frames)
 {
+    std::lock_guard<std::mutex> lock(m_mutex);
     frames = std::min(frames, m_blockSize);
 
     // Vereiste 5: 5. useful and correct polymorphism (explain why)
@@ -94,6 +100,7 @@ void Rack::process(float *out, int frames)
 
 void Rack::reset()
 {
+    std::lock_guard<std::mutex> lock(m_mutex);
     for (const auto &m : m_modules)
         m->reset();
 }

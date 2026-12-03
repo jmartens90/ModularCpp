@@ -12,7 +12,7 @@ Gebaseerd op de web-synth van [jmartens90/website](https://github.com/jmartens90
 |---|---|---|
 | 1 | Project, build-handleiding, UML | ✔ |
 | 3a | OOP-kern: Module, Rack, kabels, basismodules (vereisten 1–10) | ✔ |
-| 2 | Audiomotor: één oscillator naar de speaker | |
+| 2 | Audiomotor: één oscillator naar de speaker | ✔ |
 | 3 | Moduleraamwerk + basismodules | |
 | 4 | Rack-scherm: modules, knoppen, kabels | |
 | 5 | MIDI-keyboard | |
@@ -169,12 +169,28 @@ classDiagram
     }
     class AudioEngine {
         <<QIODevice>>
-        gepland
         -Rack& m_rack
+        -QAudioFormat m_format
         -unique_ptr~QAudioSink~ m_sink
-        +start() void
-        +stop() void
+        +chooseFormat()$ QAudioFormat
+        +start() slot
+        +stop() slot
+        +started() signal
+        +errorOccurred(QString) signal
         #readData(char* data, qint64 len) qint64
+    }
+    class SynthController {
+        <<QObject, QML_ELEMENT>>
+        -unique_ptr~Rack~ m_rack
+        -QThread m_audioThread
+        -AudioEngine* m_engine
+        +playing bool
+        +tune double
+        +wave double
+        +volume double
+        +togglePlaying() void
+        +startAudio() signal
+        +stopAudio() signal
     }
     class MidiDevice {
         <<QObject>>
@@ -225,6 +241,8 @@ classDiagram
     Cable --> "2" Port
     ModuleFactory ..> Module : maakt
     AudioEngine --> Rack : rekent uit
+    SynthController *-- Rack
+    SynthController --> AudioEngine : audio-thread, signal/slot
     MidiDevice ..> MidiIn : noten via signal/slot
     PatchFile ..> Rack : opslaan/laden
     RackModel --> Rack : toont in QML
@@ -241,3 +259,5 @@ classDiagram
 | 4 inheritance | `src/synth/Vco.h` |
 | 5 polymorphism | `src/synth/Rack.cpp` |
 | 7 base class | `src/synth/Oscillator.h` |
+| 50 threads, 52 signals/slots | `src/app/SynthController.cpp` |
+| 51 eigen Qt-klasse | `src/app/SynthController.h` |

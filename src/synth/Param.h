@@ -2,6 +2,7 @@
 #define SYNTH_PARAM_H
 
 #include <QString>
+#include <atomic>
 
 namespace synth {
 
@@ -19,20 +20,21 @@ public:
     Param(const QString &id, float minimum, float maximum, float defaultValue);
 
     const QString &id() const { return m_id; }
-    float value() const { return m_value; }
+    float value() const { return m_value.load(std::memory_order_relaxed); }
     float minimum() const { return m_min; }
     float maximum() const { return m_max; }
     float defaultValue() const { return m_default; }
 
     void setValue(float value);
-    void reset() { m_value = m_default; }
+    void reset() { m_value.store(m_default, std::memory_order_relaxed); }
 
 private:
     QString m_id;
     float m_min;
     float m_max;
     float m_default;
-    float m_value;
+    // atomic: de knop wordt op de GUI-thread gedraaid en tegelijk op de audio-thread gelezen
+    std::atomic<float> m_value;
 };
 
 } // namespace synth

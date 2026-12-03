@@ -5,6 +5,7 @@
 #include "Module.h"
 
 #include <memory>
+#include <mutex>
 #include <vector>
 
 namespace synth {
@@ -12,6 +13,8 @@ namespace synth {
 class Output;
 
 // Het rack: bezit alle modules en kabels en rekent ze blok per blok uit.
+// process() draait op de audio-thread, de rest op de GUI-thread: een mutex zorgt dat het rack
+// nooit verandert (module of kabel erbij/eraf) terwijl het een blok aan het uitrekenen is.
 class Rack
 {
 public:
@@ -43,6 +46,7 @@ private:
     std::vector<std::unique_ptr<Module>> m_modules;
     std::vector<Cable> m_cables;
     std::vector<Output *> m_outputs;
+    mutable std::mutex m_mutex;
 };
 
 } // namespace synth

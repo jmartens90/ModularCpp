@@ -23,9 +23,10 @@ add_library(synthcore STATIC
     src/synth/Output.h src/synth/Output.cpp
     src/synth/Cable.h
     src/synth/Rack.h src/synth/Rack.cpp
+    src/synth/AudioEngine.h src/synth/AudioEngine.cpp
 )
 target_include_directories(synthcore PUBLIC src)
-target_link_libraries(synthcore PUBLIC Qt6::Core)
+target_link_libraries(synthcore PUBLIC Qt6::Core Qt6::Multimedia)
 
 # Het uitvoerbare bestand heet appModularSynth zodat het niet botst met de QML-map ModularSynth.
 qt_add_executable(appModularSynth
@@ -35,9 +36,12 @@ qt_add_executable(appModularSynth
 qt_add_qml_module(appModularSynth
     URI ModularSynth
     VERSION 1.0
+    SOURCES
+        src/app/SynthController.h src/app/SynthController.cpp
     QML_FILES
         qml/Main.qml
 )
+target_include_directories(appModularSynth PRIVATE src src/app)
 
 target_link_libraries(appModularSynth PRIVATE synthcore Qt6::Quick Qt6::Multimedia)
 

@@ -1,7 +1,9 @@
 import QtQuick
 import QtQuick.Controls
+import QtQuick.Layouts
+import ModularSynth
 
-// Hoofdscherm. Voorlopig enkel een leeg rack; modules komen in stap 3 en 4.
+// Testscherm voor stap 2: één vco naar de speakers. Het echte rack-scherm komt in stap 4.
 ApplicationWindow {
     width: 1024
     height: 640
@@ -9,21 +11,52 @@ ApplicationWindow {
     title: "Modular Synth"
     color: "#ffffff"
 
-    Column {
+    SynthController { id: synth }
+
+    ColumnLayout {
         anchors.centerIn: parent
-        spacing: 12
+        width: Math.min(parent.width - 48, 420)
+        spacing: 16
 
         Text {
-            anchors.horizontalCenter: parent.horizontalCenter
+            Layout.alignment: Qt.AlignHCenter
             text: "modular synth"
             font.pixelSize: 36
             color: "#111111"
         }
+
+        Button {
+            Layout.alignment: Qt.AlignHCenter
+            text: synth.playing ? "stop" : "speel"
+            onClicked: synth.togglePlaying()
+        }
+
         Text {
-            anchors.horizontalCenter: parent.horizontalCenter
-            text: "het rack is nog leeg"
-            font.pixelSize: 16
-            color: "#888888"
+            Layout.alignment: Qt.AlignHCenter
+            visible: synth.error !== ""
+            text: synth.error
+            color: "#e0452b"
+        }
+
+        Label { text: "tune: " + synth.frequency.toFixed(1) + " Hz" }
+        Slider {
+            Layout.fillWidth: true
+            value: synth.tune
+            onMoved: synth.tune = value
+        }
+
+        Label { text: "wave: sin → tri → saw → sqr" }
+        Slider {
+            Layout.fillWidth: true
+            value: synth.wave
+            onMoved: synth.wave = value
+        }
+
+        Label { text: "volume" }
+        Slider {
+            Layout.fillWidth: true
+            value: synth.volume
+            onMoved: synth.volume = value
         }
     }
 }
