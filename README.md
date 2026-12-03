@@ -13,7 +13,7 @@ Gebaseerd op de web-synth van [jmartens90/website](https://github.com/jmartens90
 | 1 | Project, build-handleiding, UML | ✔ |
 | 3a | OOP-kern: Module, Rack, kabels, basismodules (vereisten 1–10) | ✔ |
 | 2 | Audiomotor: één oscillator naar de speaker | ✔ |
-| 3 | Moduleraamwerk + basismodules | |
+| 3 | Moduleraamwerk + basismodules | ✔ |
 | 4 | Rack-scherm: modules, knoppen, kabels | |
 | 5 | MIDI-keyboard | |
 | 6 | Patches opslaan en laden | |
@@ -153,19 +153,44 @@ classDiagram
         +signal() vector~float~
     }
 
-    class Sequencer { gepland }
-    class Clock { gepland }
-    class Noise { gepland }
-    class Mixer { gepland }
-    class Delay { gepland }
     class MidiIn {
         gepland
         +onNoteOn(int note, int velocity) void
         +onNoteOff(int note) void
     }
+    class Sequencer {
+        -uint8_t m_step
+        +process(int frames) void
+        +noteForKnob(float knob)$ float
+    }
+    class Clock {
+        -uint8_t m_position
+        +process(int frames) void
+        +bpm() float
+    }
+    class Noise {
+        +process(int frames) void
+    }
+    class Mixer {
+        +process(int frames) void
+    }
+    class SampleHold {
+        -float m_held
+        +process(int frames) void
+    }
+    class Delay {
+        -RingBuffer~float~ m_buffer
+        +process(int frames) void
+    }
+    class RingBuffer~T~ {
+        -T* m_data
+        -size_t m_capacity
+        +push(T value) void
+        +ago(size_t age) T
+    }
     class ModuleFactory {
-        gepland
-        +create(QString type)$ unique_ptr~Module~
+        +create(QString type, QString id, float rate, int block)$ unique_ptr~Module~
+        +types()$ QStringList
     }
     class AudioEngine {
         <<QIODevice>>
@@ -233,6 +258,8 @@ classDiagram
     Module <|-- Mixer
     Module <|-- Delay
     Module <|-- MidiIn
+    Module <|-- SampleHold
+    Delay *-- RingBuffer
 
     Module *-- "0..*" Port
     Module *-- "0..*" Param
@@ -261,3 +288,6 @@ classDiagram
 | 7 base class | `src/synth/Oscillator.h` |
 | 50 threads, 52 signals/slots | `src/app/SynthController.cpp` |
 | 51 eigen Qt-klasse | `src/app/SynthController.h` |
+| 34 template, 41 new, 42 delete | `src/synth/RingBuffer.h` |
+| 37 unsigned char | `src/synth/Clock.h`, `src/synth/Sequencer.h` |
+| 49 lambda | `src/synth/ModuleFactory.cpp` |
