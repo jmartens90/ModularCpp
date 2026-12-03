@@ -15,6 +15,7 @@ namespace synth {
 
 class AudioEngine;
 class MidiIn;
+class SerialMidiDevice;
 
 // De brug tussen het QML-scherm en de synth. Bezit het rack en de audio-thread, en geeft het
 // rack via 'rack' (een RackModel) door aan het scherm.
@@ -33,6 +34,9 @@ class SynthController : public QObject
     Q_PROPERTY(QString error READ error NOTIFY errorChanged)
     Q_PROPERTY(synth::RackModel *rack READ rackModel CONSTANT)
     Q_PROPERTY(synth::MidiDevice *midi READ midiDevice CONSTANT)
+    // de PSoC 6-controller op de COM-poort: poortnaam (leeg = niet gevonden) en foutmelding
+    Q_PROPERTY(QString psocPort READ psocPort NOTIFY psocChanged)
+    Q_PROPERTY(QString psocError READ psocError NOTIFY psocChanged)
 
 public:
     explicit SynthController(QObject *parent = nullptr);
@@ -42,6 +46,8 @@ public:
     const QString &error() const { return m_error; }
     RackModel *rackModel() const { return m_rackModel; }
     MidiDevice *midiDevice() const { return m_midi; }
+    QString psocPort() const;
+    QString psocError() const;
 
     // noten van het computertoetsenbord (of een klavier op het scherm), zoals een MIDI-keyboard
     Q_INVOKABLE void keyboardNote(int note, bool pressed);
@@ -55,6 +61,7 @@ signals:
     void playingChanged();
     void errorChanged();
     void notice(const QString &text); // korte melding voor bovenaan het scherm
+    void psocChanged();
 
     // naar de audio-thread (queued: wordt daar uitgevoerd)
     void startAudio();
@@ -77,6 +84,7 @@ private:
     std::unique_ptr<Rack> m_rack;
     RackModel *m_rackModel = nullptr; // kind van dit object (Qt ruimt het op)
     MidiDevice *m_midi = nullptr;     // kind van dit object
+    SerialMidiDevice *m_serialMidi = nullptr; // kind; nullptr als Qt Serial Port ontbreekt
     QThread m_audioThread;
     AudioEngine *m_engine = nullptr; // leeft op m_audioThread, wordt daar opgeruimd (deleteLater)
     bool m_playing = false;

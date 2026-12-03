@@ -6,6 +6,9 @@ set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 find_package(Qt6 6.5 REQUIRED COMPONENTS Quick Multimedia)
+# Optioneel: Qt Serial Port, om de PSoC 6-controller rechtstreeks via zijn COM-poort te lezen.
+# Ontbreekt het (of op Android, waar het niet bestaat), dan bouwt de app gewoon zonder.
+find_package(Qt6 6.5 QUIET OPTIONAL_COMPONENTS SerialPort)
 
 qt_standard_project_setup(REQUIRES 6.5)
 
@@ -35,6 +38,7 @@ add_library(synthcore STATIC
     src/synth/Delay.h src/synth/Delay.cpp
     src/synth/ModuleFactory.h src/synth/ModuleFactory.cpp
     src/synth/MidiIn.h src/synth/MidiIn.cpp
+    src/synth/MidiParser.h src/synth/MidiParser.cpp
     src/synth/AudioEngine.h src/synth/AudioEngine.cpp
 )
 target_include_directories(synthcore PUBLIC src)
@@ -64,6 +68,15 @@ qt_add_qml_module(appModularSynth
 target_include_directories(appModularSynth PRIVATE src src/app)
 
 target_link_libraries(appModularSynth PRIVATE synthcore rtmidi Qt6::Quick Qt6::Multimedia)
+
+if(TARGET Qt6::SerialPort AND NOT ANDROID)
+    target_sources(appModularSynth PRIVATE src/app/SerialMidiDevice.h src/app/SerialMidiDevice.cpp)
+    target_link_libraries(appModularSynth PRIVATE Qt6::SerialPort)
+    target_compile_definitions(appModularSynth PRIVATE SYNTH_HAS_SERIALPORT)
+    message(STATUS "Qt Serial Port gevonden: PSoC 6-controller via COM-poort staat aan")
+else()
+    message(STATUS "Qt Serial Port niet gevonden: de app bouwt zonder PSoC 6-controller via COM-poort")
+endif()
 
 set_target_properties(appModularSynth PROPERTIES
     WIN32_EXECUTABLE TRUE

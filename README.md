@@ -33,6 +33,10 @@ Gebaseerd op de web-synth van [jmartens90/website](https://github.com/jmartens90
   Geen keyboard? Speel met de toetsen **a w s e d f t g y h u j k** (a = middelste C).
 - **Patch opslaan / openen:** *opslaan…* en *openen…* bovenaan (bestanden `*.patch.json`, standaard in Documenten).
   *nieuw* maakt het rack leeg. Een kapot of vreemd bestand geeft een melding; het rack blijft dan zoals het was.
+- **PSoC 6-controller** (map `firmware/psoc6-midi-controller`): plug het bord in met de USB-kabel van de KitProg.
+  De app vindt de COM-poort zelf (bovenaan verschijnt in het groen `psoc: COM5` of zo) en leest de MIDI rechtstreeks,
+  zonder extra programma's. Patch ook hier een *midi in*-module zoals hierboven. Sluit programma's die de poort
+  gebruiken (seriële monitor, Hairless MIDI) eerst af.
 - **Kabel verplaatsen:** sleep hem uit zijn ingang naar een andere ingang; laat je los in het niets, dan is hij weg.
 
 ## Bouwen vanaf een lege pc
@@ -43,6 +47,8 @@ Gebaseerd op de web-synth van [jmartens90/website](https://github.com/jmartens90
    - **Qt 6.8 (LTS)** (of nieuwer, minstens 6.5), met daarin:
      - de compiler voor jouw systeem: *MinGW 64-bit* (Windows), *macOS* of *Desktop gcc 64-bit* (Linux)
      - **Qt Multimedia** (onder *Additional Libraries*)
+     - **Qt Serial Port** (onder *Additional Libraries*), voor de PSoC 6-controller. Zonder bouwt de app ook,
+       maar dan zonder de controller (bij CMake staat dan *Qt Serial Port niet gevonden*).
    - onder *Developer and Designer Tools*: **Qt Creator**, **CMake** en **Ninja**
      (op Windows ook dezelfde **MinGW**-versie als hierboven).
 3. Alleen Linux: installeer nog een compiler, OpenGL- en ALSA-headers (voor MIDI), bv. op Ubuntu
@@ -245,6 +251,23 @@ classDiagram
         +controlChange(int cc, int value) signal
         -handleMessage(vector~uchar~ msg) void
     }
+    class SerialMidiDevice {
+        <<QObject, QSerialPort>>
+        -QSerialPort m_port
+        -MidiParser m_parser
+        +portName() QString
+        +noteOn(int note, int velocity) signal
+        +noteOff(int note) signal
+        +controlChange(int cc, int value) signal
+        -scan() void
+        -readBytes() void
+    }
+    class MidiParser {
+        -uint8 m_status
+        -int m_count
+        +feed(uint8 byte, Message out) bool
+        +reset() void
+    }
     class PatchFile {
         +save(QJsonObject patch, path file)$ void
         +load(path file)$ QJsonObject
@@ -309,6 +332,9 @@ classDiagram
     PatchFile ..> PatchError : gooit
     SynthController ..> PatchFile : opslaan/laden
     RackModel ..> PatchFile : toJson/fromJson
+    SerialMidiDevice *-- MidiParser
+    SerialMidiDevice ..> MidiIn : noten via signal/slot
+    SynthController *-- SerialMidiDevice
     RackModel --> Rack : toont in QML
     Tutorial *-- "1..*" Chapter
     Chapter *-- "1..*" Step
@@ -331,3 +357,4 @@ classDiagram
 | 27 dynamische polymorfie | `src/app/SynthController.cpp` |
 | 48 exceptions, 58 externe bibliotheek, 59 hardware | `src/app/MidiDevice.h`, `src/app/MidiDevice.cpp` |
 | 47 file-I/O | `src/app/PatchFile.cpp` |
+| 59 hardware (PSoC 6 via UART/COM-poort) | `src/app/SerialMidiDevice.h` |

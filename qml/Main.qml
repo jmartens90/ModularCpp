@@ -62,9 +62,14 @@ ApplicationWindow {
                 onActivated: (index) => synth.midi.openPort(index)
             }
             Label {
+                visible: synth.psocPort !== ""
+                text: "psoc: " + synth.psocPort
+                color: "#3a9b4f"
+            }
+            Label {
                 id: messageLabel
                 color: "#e0452b"
-                text: synth.error !== "" ? synth.error : synth.midi.error
+                text: synth.error !== "" ? synth.error : synth.midi.error !== "" ? synth.midi.error : synth.psocError
             }
         }
     }
@@ -99,7 +104,7 @@ ApplicationWindow {
     Timer {
         id: messageTimer
         interval: 2500
-        onTriggered: messageLabel.text = Qt.binding(() => synth.error !== "" ? synth.error : synth.midi.error)
+        onTriggered: messageLabel.text = Qt.binding(() => synth.error !== "" ? synth.error : synth.midi.error !== "" ? synth.midi.error : synth.psocError)
     }
 
     footer: ToolBar {
