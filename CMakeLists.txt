@@ -23,6 +23,9 @@ add_library(synthcore STATIC
     src/synth/Output.h src/synth/Output.cpp
     src/synth/Cable.h
     src/synth/Rack.h src/synth/Rack.cpp
+    src/synth/Noise.h src/synth/Noise.cpp
+    src/synth/Mixer.h src/synth/Mixer.cpp
+    src/synth/SampleHold.h src/synth/SampleHold.cpp
     src/synth/AudioEngine.h src/synth/AudioEngine.cpp
 )
 target_include_directories(synthcore PUBLIC src)
